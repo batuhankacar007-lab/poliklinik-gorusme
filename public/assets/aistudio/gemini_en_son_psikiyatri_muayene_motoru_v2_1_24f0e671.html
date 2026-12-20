@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none';">
+<title>Psikiyatrik Muayene Motoru v2.1 (Pilot-Hazır)</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f171c);
+  --surface:light-dark(#f4f7f9,#162229);
+  --surface2:light-dark(#e9f0f4,#1d2d36);
+  --ink:light-dark(#121920,#e8eff4);
+  --mut:light-dark(#52606d,#94a6b3);
+  --line:light-dark(#d4dfe6,#2a3b45);
+  --red:light-dark(#c81e1e,#f87171);
+  --red-bg:light-dark(#fef2f2,#33181a);
+  --amber:light-dark(#b45309,#fbbf24);
+  --amber-bg:light-dark(#fffbeb,#2e2312);
+  --blue:light-dark(#1d5f82,#6eb4d6);
+  --blue-bg:light-dark(#edf6fb,#152a36);
+  --green:light-dark(#157347,#4ade80);
+  --green-bg:light-dark(#ecfdf5,#122b20);
+  --purple:light-dark(#6d28d9,#c084fc);
+}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:100%}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{border-bottom:1px solid var(--line);padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;max-width:1440px;margin:0 auto}
+.brand{display:flex;flex-direction:column;gap:3px}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:4px;letter-spacing:.2px}
+.badge.sec{background:var(--green-bg);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent)}
+.badge.ver{background:var(--blue-bg);color:var(--blue)}
+header h1{font-size:26px}
+header p{margin:0;color:var(--mut);font-size:12.5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:8px 13px;min-height:40px;font-size:13.5px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;min-height:40px;font-size:13.5px;font-weight:500}
+.btn:hover{background:var(--surface)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.warn{border-color:var(--red);color:var(--red)}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:12.5px;border-radius:6px}
+
+.wrap{max-width:1440px;margin:0 auto;padding:0 18px 90px;display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:24px}
+@media(max-width:1020px){.wrap{grid-template-columns:minmax(0,1fr)}}
+
+.search-box{position:relative;margin-top:14px}
+.search-box input{padding:9px 12px;border-radius:9px;background:var(--surface);border:1px solid var(--line);font-size:14px}
+.search-res{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);background:var(--bg);border:1px solid var(--line);border-radius:9px;box-shadow:0 12px 28px rgba(0,0,0,.18);z-index:20;max-height:320px;overflow:auto}
+.search-res.show{display:block}
+.search-res button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 12px;font-size:13.5px}
+.search-res button:last-child{border-bottom:0}
+.search-res button:hover{background:var(--surface)}
+.search-res .sr-mod{font-size:11.5px;color:var(--blue);background:var(--blue-bg);padding:2px 6px;border-radius:4px;white-space:nowrap}
+
+.trig{background:var(--surface);margin:12px 0 8px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.trig-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.trig h2{font-size:18px}
+.trig p{margin:0;color:var(--mut);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:36px;font-size:13.5px;transition:background .12s}
+.chip:hover{background:var(--surface2)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.auto{border-color:var(--blue);color:var(--blue);background:var(--blue-bg)}
+
+.mod{border:1px solid var(--line);border-top:3px solid var(--ink);border-radius:10px;margin-top:16px;padding:10px 14px;background:var(--bg)}
+.mod.risk{border-top-color:var(--red)}
+.mod.spec{border-top-color:var(--blue)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.mh-l{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.mh h2{font-size:19px}
+.mh .why{font-size:11.5px;color:var(--blue);background:var(--blue-bg);padding:2px 7px;border-radius:4px;font-weight:500}
+.mh .why.kept{color:var(--green);background:var(--green-bg)}
+.mh-r{display:flex;align-items:center;gap:6px}
+.mh .cnt{font-size:12px;color:var(--mut);font-weight:500}
+.mh .cnt.done{color:var(--green)}
+.icon-btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 8px;font-size:12px;min-height:28px}
+.icon-btn.pinned{background:var(--amber-bg);border-color:var(--amber);color:var(--amber);font-weight:600}
+.mod.collapsed .mbody{display:none}
+.mod.collapsed .mh{border-bottom:0;padding-bottom:0}
+
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center;scroll-margin-top:80px}
+.it:last-child{border-bottom:0}
+.it.full{grid-template-columns:minmax(0,1fr)}
+.lab{font-weight:500;font-size:14px}
+.req{color:var(--red);font-weight:700;margin-left:3px}
+.it.miss .lab{color:var(--red)}
+.sug-tag{font-size:11px;color:var(--amber);background:var(--amber-bg);padding:1px 6px;border-radius:4px;margin-left:6px;font-weight:600}
+.it.sug{background:color-mix(in srgb,var(--amber) 7%,transparent)}
+.calc-note{font-size:11.5px;color:var(--mut);margin-top:6px}
+.optrow{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:8px;color:var(--mut)}
+.optrow input{width:auto;margin:0}
+.q{grid-column:1/-1;color:var(--mut);font-size:12.5px;font-style:italic}
+body.noq .q{display:none}
+.fol{grid-column:1/-1;margin:4px 0 2px 10px;padding-left:12px;border-left:2px solid var(--blue)}
+.fol .it{border-bottom:1px dashed var(--line);padding:6px 0}
+.fol .it:last-child{border-bottom:0}
+
+.quad{display:flex;gap:3px}
+.quad button{width:36px;height:36px;border:1px solid var(--line);background:var(--bg);border-radius:6px;font-weight:700;font-size:13.5px}
+.quad button[aria-pressed="true"][data-v="+"]{background:var(--red);border-color:var(--red);color:#fff}
+.quad button[aria-pressed="true"][data-v="-"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.quad button[aria-pressed="true"][data-v="?"]{background:var(--amber);border-color:var(--amber);color:#fff}
+.quad button[aria-pressed="true"][data-v="D"]{background:var(--purple);border-color:var(--purple);color:#fff}
+.opts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.opts .chip{min-height:33px;padding:4px 10px;font-size:13px}
+.txt,.det{grid-column:1/-1;margin-top:3px}
+.flash{animation:fl 1.2s}
+@keyframes fl{0%,55%{background:color-mix(in srgb,var(--red) 18%,transparent)}100%{background:transparent}}
+
+.calc{margin-top:10px;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.calc-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.calc-h strong{font-size:13.5px}
+.calc-res{font-size:12.5px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--blue-bg);color:var(--blue)}
+.calc-res.high{background:var(--red-bg);color:var(--red)}
+.calc-res.ok{background:var(--green-bg);color:var(--green)}
+.calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.calc-f label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+.calc-f select{font-size:13px;padding:5px 7px}
+.calc-checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.calc-checks label{display:flex;align-items:center;gap:5px;font-size:12.5px;background:var(--bg);border:1px solid var(--line);padding:4px 8px;border-radius:6px;cursor:pointer}
+.calc-checks input{width:auto;margin:0}
+
+aside{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:14px 0 24px;display:flex;flex-direction:column;gap:12px}
+@media(max-width:1020px){aside{position:static;max-height:none}}
+.clock{background:var(--ink);color:var(--bg);border-radius:10px;padding:12px 14px}
+.clock-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.clock .t{font:600 34px/1 Georgia,serif;font-variant-numeric:tabular-nums}
+.clock .ph{font-size:13px;margin-top:5px;opacity:.92}
+.clock .bar{height:6px;background:color-mix(in srgb,var(--bg) 24%,transparent);border-radius:3px;margin-top:8px;overflow:hidden}
+.clock .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+.clock .row{display:flex;gap:8px;margin-top:10px}
+.clock .row button{flex:1;border:1px solid color-mix(in srgb,var(--bg) 38%,transparent);background:none;color:var(--bg);border-radius:7px;min-height:38px;font-size:13px;font-weight:500}
+
+.bmark{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:8px;background:var(--amber-bg);border:1px solid var(--amber);font-size:13px}
+.bmark.show{display:flex}
+
+.alerts{display:flex;flex-direction:column;gap:7px}
+.alert{padding:9px 11px;border-radius:8px;font-size:12.5px;line-height:1.4;border-left:4px solid var(--red);background:var(--red-bg)}
+.alert.amber{border-left-color:var(--amber);background:var(--amber-bg)}
+.alert.blue{border-left-color:var(--blue);background:var(--blue-bg)}
+.alert strong{display:block;margin-bottom:2px;font-size:13px}
+.alert .a-act{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+
+.cov{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.cov-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cov b{font-size:19px;font-family:Georgia,serif}
+.cov .ok{color:var(--green)}.cov .no{color:var(--red)}
+.cov ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px}
+.cov li button{border:1px solid var(--red);color:var(--red);background:var(--bg);border-radius:999px;padding:3px 9px;font-size:12px;min-height:28px}
+.cov li button.p0{background:var(--red);color:#fff;font-weight:600}
+
+.nt{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}
+.nt-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.nt h2{font-size:18px}
+.dirty-bar{display:none;align-items:center;gap:6px;font-size:12px;color:var(--amber)}
+.dirty-bar.show{display:flex}
+.nt-tabs{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:8px}
+.nt-tabs button{flex:1;border:0;background:var(--surface);padding:6px 8px;font-size:12px;font-weight:500}
+.nt-tabs button[aria-pressed="true"]{background:var(--blue);color:#fff}
+#note{min-height:270px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;resize:vertical}
+#scratch{min-height:60px;margin-top:8px;font-size:13.5px}
+.guard{display:none;margin-top:8px;padding:9px 10px;border-radius:8px;background:var(--amber-bg);border:1px solid var(--amber);font-size:12.5px}
+.guard.show{display:block}
+.guard .g-row{display:flex;gap:6px;margin-top:7px}
+.nt .row{display:flex;gap:8px;margin-top:8px}
+.nt .row .btn{flex:1}
+.legend{font-size:11.5px;color:var(--mut);margin-top:6px}
+
+.dock{display:none}
+@media(max-width:1020px){.dock{display:flex;position:fixed;left:0;right:0;bottom:0;gap:8px;padding:9px 14px;background:var(--bg);border-top:1px solid var(--line);z-index:10}.dock .btn{flex:1}}
+
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:740px;width:calc(100% - 24px);max-height:85vh;background:var(--bg);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg)}
+.dlg-b{padding:14px 16px;overflow:auto;max-height:calc(85vh - 60px);display:flex;flex-direction:column;gap:12px}
+.pe-card{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--surface)}
+.pe-card.done{border-color:var(--green);background:var(--green-bg)}
+.pe-card h3{font-size:16px;margin-bottom:6px}
+.pe-card p{margin:0 0 6px;font-size:13.5px}
+.pe-soc{font-size:13px;color:var(--blue);font-style:italic;padding-left:10px;border-left:2px solid var(--blue);margin:6px 0 8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="badges">
+      <span class="badge sec">Çevrimdışı · Sıfır Ağ (CSP)</span>
+      <span class="badge ver">v2.1 · Pilot-Hazır (Tam Kapsam)</span>
+    </div>
+    <h1>Psikiyatrik Muayene Motoru</h1>
+    <p>BAŞVUR · SIGECAPS · DIGFAST · PANİK-3K · İNTİHAR-K · ÖYKÜ-TİM · ASEPTIC · TRSM · AMKB — Yalnızca bellekte çalışır, kapanınca silinir. Tanı, risk sınıfı veya ilaç önerisi üretmez.</p>
+  </div>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Görüşme modu">
+      <button data-mode="ilk" aria-pressed="true">İlk</button>
+      <button data-mode="kont" aria-pressed="false">Kontrol</button>
+      <button data-mode="trsm" aria-pressed="false">TRSM</button>
+      <button data-mode="amkb" aria-pressed="false">AMKB</button>
+    </div>
+    <button class="btn" id="peBtn">Psikoeğitim (8)</button>
+    <button class="btn" id="qtog" aria-pressed="true">Sorular açık</button>
+    <button class="btn" id="themeBtn" title="Tema değiştir">Tema</button>
+    <button class="btn warn" id="reset">Yeni hasta</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <div class="search-box">
+      <input id="qsearch" type="search" placeholder="Hızlı bulgu / madde ara (Ctrl+K) — örn: akatizi, uyku, tiamin, sanrı, klozapin, obsesyon…" autocomplete="off" aria-label="Klinik madde ara">
+      <div class="search-res" id="qres" role="listbox"></div>
+    </div>
+
+    <section class="trig">
+      <div class="trig-h">
+        <h2>Ne duyuyorsun / gözlemliyorsun?</h2>
+        <p>Bir bulguya tıkla, ilgili modül açılır. Mavi kenarlılar RDM/çapraz kuralla açıldı. (<b>+</b> Var · <b>−</b> Yok · <b>?</b> Belirsiz · <b>D</b> Değerlendirilemedi). Turuncu etiketli maddeler öneridir: <b>kendin sorup onayla</b>.</p>
+      </div>
+      <div class="chips" id="chips"></div>
+    </section>
+    <div id="mods"></div>
+  </main>
+
+  <aside>
+    <div class="clock">
+      <div class="clock-top">
+        <div class="t" id="clk">00:00</div>
+        <span style="font-size:12px;opacity:.8" id="modeLbl">İlk Muayene · 15 dk</span>
+      </div>
+      <div class="ph" id="ph">Saat durdu. Görüşme başlayınca başlat.</div>
+      <div class="bar"><i id="pbar"></i></div>
+      <div class="row">
+        <button id="go">Başlat</button>
+        <button id="next">Sıradaki eksik →</button>
+      </div>
+    </div>
+
+    <div class="bmark" id="bmark">
+      <span id="bmarkTxt">Yer İmi</span>
+      <div>
+        <button class="btn sm" id="bmarkGo">Geri dön</button>
+        <button class="btn sm" id="bmarkClr">✕</button>
+      </div>
+    </div>
+
+    <div class="alerts" id="alerts"></div>
+
+    <div class="cov" id="cov"></div>
+
+    <div class="nt" id="ntbox">
+      <div class="nt-top">
+        <h2>HBYS Muayene Notu</h2>
+        <div class="dirty-bar" id="dirtyBar">
+          <span>Elle düzenlendi</span>
+          <button class="btn sm" id="resyncNote">Otomatiğe dön</button>
+        </div>
+      </div>
+      <div class="nt-tabs" role="group" aria-label="Not biçimi">
+        <button data-fmt="short" aria-pressed="true">Kısa Etiketli</button>
+        <button data-fmt="prose" aria-pressed="false">Akıcı HBYS</button>
+        <button data-fmt="rdm" aria-pressed="false">Sadece RDM</button>
+      </div>
+      <textarea id="note" aria-label="Oluşan muayene notu (doğrudan düzenlenebilir)"></textarea>
+      <textarea id="scratch" placeholder="Serbest not (hastanın birebir cümlesi, anlık gözlem → nota 'EK:' olarak girer)"></textarea>
+      <div class="guard" id="guard">
+        <div id="guardMsg"></div>
+        <div class="g-row">
+          <button class="btn sm" id="guardGo">Eksiklere git</button>
+          <button class="btn sm pri" id="guardForce">Yine de kopyala</button>
+        </div>
+      </div>
+      <label class="optrow"><input type="checkbox" id="listMiss"> Değerlendirilmeyen zorunlu alanları nota ekle</label>
+      <div class="row">
+        <button class="btn pri" id="copy">Notu kopyala</button>
+      </div>
+      <p class="legend">Boş alan "yok/normal" yazılmaz. Not kutusunu kopyalamadan önce elle düzenleyebilirsin. Risk eksikleri öncelikli (koyu kırmızı) listelenir.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="dock">
+  <button class="btn" id="d-miss">Eksik: <span id="d-n">0</span></button>
+  <button class="btn pri" id="d-note">Nota git</button>
+</div>
+
+<dialog id="peDlg" aria-label="60 Saniyelik Mikro-Psikoeğitim Kartları">
+  <div class="dlg-h">
+    <h2>60 Sn Mikro-Psikoeğitim &amp; Sokratik Kartlar</h2>
+    <button class="btn sm" id="peClose">Kapat</button>
+  </div>
+  <div class="dlg-b" id="peList"></div>
+</dialog>
+
+<script>
+{
+const t=(id,l,x={})=>({id,l,k:'t',...x}),
+      s=(id,l,o,x={})=>({id,l,k:'s',o,...x}),
+      m=(id,l,o,x={})=>({id,l,k:'m',o,...x}),
+      tx=(id,l,x={})=>({id,l,k:'x',...x});
+
+const PE_CARDS=[
+  {id:'pe_panik',title:'1. Panik Alarmı (Yanlış Yangın Alarmı)',tag:'Panik alarmı',
+   text:'"Panik atak vücudunuzun bozulması değil, yangın alarmının tost dumanına çalmasıdır. Kalp çarpıntısı ve nefes açlığı sizi öldürmek için değil, tehlikeden korumak için adrenalin pompalar; atak genellikle dakikalar içinde zirve yapar ve kendiliğinden geriler."',
+   soc:'"Bu belirtileri daha önce yaşadığınızda korktuğunuz felaket (kalp krizi/çıldırma) hiç gerçekleşti mi?"'},
+  {id:'pe_hiper',title:'2. Hiperventilasyon & 4-6 Nefes Fizyolojisi',tag:'Hiperventilasyon',
+   text:'"Hava açlığı hissettiğinizde derin ve hızlı nefes almak oksijeni artırmaz; kandaki karbondioksiti düşürerek baş dönmesi, uyuşma ve gerçek dışılık hissini tetikler. Çare daha çok nefes almak değil, nefes verişi uzatmaktır: 4 saniye al, 6 saniye yavaşça ver."',
+   soc:'"Nefesinizi zorladığınızda baş dönmeniz azalıyor mu, yoksa biraz daha mı artıyor?"'},
+  {id:'pe_okb',title:'3. OKB · Pembe Fil & Düşünce-Eylem Kaynaşması',tag:'OKB · pembe fil',
+   text:'"Aklınıza bir pembe fil getirmemeye çalışırsanız zihin onu daha parlak çizer. İstenmeyen düşünceler herkesin zihninden geçer; onları büyüten şey düşünceye anlam yüklemek ve ritüelle susturmaya çalışmaktır. Ritüel anlık rahatlatır ama beyninize \'bu düşünce gerçekten tehlikeli\' mesajını pekiştirir."',
+   soc:'"Aklınızdan bir düşüncenin geçmesi, onu yapmak istediğiniz veya yapacağınız anlamına gelir mi?"'},
+  {id:'pe_dep',title:'4. Depresyon · İlaç Takvimi & Davranışsal Aktivasyon',tag:'Depresyon / ilaç takvimi',
+   text:'"Antidepresanlar ağrı kesici gibi ilk gün etki etmez; ilk günlerde hafif ve geçici yan etkiler olabilir; küçük düzelmeler ilk 1–2 haftada başlayabilir, belirgin etki için 4–6, tam yanıt için 6–8 hafta gerekir. Depresyonda \'istek gelsin de yapayım\' beklemek yerine küçük bir eylem başlatmak, beynin ödül devresini arkadan çalıştırır."',
+   soc:'"Bugün hiç istek duymasanız bile 5 dakikalığına yapabileceğiniz en küçük rutin ne olabilir?"'},
+  {id:'pe_bip',title:'5. Bipolar · Erken Uyarı & Uyku Koruması',tag:'Bipolar · erken uyarı',
+   text:'"Bipolar bozuklukta en hassas termometre uyku süresidir. İki gece üst üste normalden az uyuyup kendinizi dinç veya hızlı hissediyorsanız bu bir erken uyarı işaretidir; ilacı kendi başınıza kesmeden veya artırmadan hemen polikliniğe haber vermelisiniz."',
+   soc:'"Geçmiş dönemlerinizde atağın yaklaştığını en erken siz mi yoksa yakınlarınız mı, hangi işaretle fark etti?"'},
+  {id:'pe_som',title:'6. Bedensel Belirti · Hassas Sinir Sistemi',tag:'Bedensel belirti',
+   text:'"Tetkiklerinizin temiz çıkması ağrınızın ya da şikayetinizin \'kafanızda/uydurma\' olduğu anlamına gelmez. Sinir sisteminin ses ayarı fazla açıldığında normal bedensel sinyaller yüksek şiddette hissedilir; amacımız bu alarmın sesini birlikte kısmaktır."',
+   soc:'"Sürekli yeni tetkik yaptırmak kaygınızı uzun vadede dindiriyor mu, yoksa birkaç gün sonra geri mi dönüyor?"'},
+  {id:'pe_alk',title:'7. Alkol / Madde · Aşerme Dalgası & MG',tag:'Alkol · MG',
+   text:'"Aşerme (craving) sonsuza kadar artan bir çizgi değil, okyanus dalgası gibidir: yükselir, zirve yapar ve kullanmasanız da geriler. Hedef dalgayı yok etmek değil, o süreyi güvenli bir eylemle sörf ederek geçirmektir."',
+   soc:'"Kullanmayı bıraktığınızda veya azalttığınızda hayatınızda ilk neyin iyileşmesini istersiniz?"'},
+  {id:'pe_uyk',title:'8. Uyku Hijyeni · Uyaran Kontrolü',tag:'Uyku hijyeni',
+   text:'"Yatakta uyanık ve gergin şekilde dönmek, beyninize \'yatak = endişe yeri\' şartlanması öğretir. 20 dakika uyuyamazsanız loş ışıkta başka bir odaya geçip sadece uykunuz gelince yatağa dönün; uyanma saatinizi ise hafta sonu dahil sabit tutun."',
+   soc:'"Yatağa girdiğinizde zihninizde en çok hangi konu dönüyor; bunu akşam yatmadan 2 saat önce kâğıda dökmeyi denediniz mi?"'}
+];
+
+const M={
+cer:{h:'Çerçeve',tag:'ÇERÇEVE',prio:3,it:[
+  m('c_k','Bilgi kaynağı',['Hasta','Yakını','Epikriz / e-Nabız'],{r:1}),
+  s('c_g','Güvenilirlik',['İyi','Yeterli','Zayıf'],{q:'Anlatım tutarlı mı, yakın beyanıyla çelişiyor mu?'})
+]},
+bas:{h:'Yakınma · BAŞVUR',tag:'YAKINMA',prio:3,it:[
+  tx('b_a','Ana yakınma (kendi cümlesi)',{r:1,q:'Kendi sözlerinizle sizi bugün buraya getiren en ağır mesele nedir?'}),
+  tx('b_b','Başlangıç ve seyir',{r:1,q:'İlk ne zaman başladı; aniden mi, yavaş yavaş mı arttı?'}),
+  tx('b_s','Şiddet (0–10)',{q:'0 ile 10 arasında şiddeti kaç?'}),
+  m('b_i','İşlevsellik kaybı',['Yok','İş / okul','Ev','Özbakım','Sosyal'],{r:1,excl:['Yok'],q:'İşinizi, ev düzeninizi, özbakımınızı ne kadar aksatıyor?'}),
+  s('b_v','Gün içi değişim',['Sabah kötü','Akşam kötü','Sabit','Dalgalı'],{q:'Sabah mı daha ağır, akşama doğru mu çöküyorsunuz?'}),
+  tx('b_u','Tetikleyici',{q:'Başlamadan önce kayıp, çatışma, hastalık ya da büyük bir değişiklik oldu mu?'}),
+  tx('b_r','Rahatlatan ve kaçınma',{q:'Size en ufak nefes aldıran ne oldu? Nelerden kaçınıyorsunuz?'}),
+  tx('b_e','Beklenti',{q:'Bu görüşmeden neyin değişmesini bekliyorsunuz?'})
+]},
+kon:{h:'Kontrol · Değişim & Yan Etki',tag:'KONTROL',prio:2,it:[
+  s('k_d','Son görüşmeden beri',['Belirgin düzelme','Kısmi düzelme','Değişmedi','Kötüleşme'],{r:1}),
+  s('k_u','İlaç uyumu',['Düzenli','Aksatıyor','Bıraktı'],{r:1,fw:['Aksatıyor','Bıraktı'],f:[tx('k_un','Aksatma / bırakma nedeni')]}),
+  t('k_ak','Akatizi (2 dk otur–kalk gözlemi)',{r:1,q:'İçinizde yerinde duramama, bacak sallama var mı? Doz artışıyla mı başladı?'}),
+  t('k_sw','Aktivasyon / hipomani belirtisi',{r:1,q:'Uyku ihtiyacı azaldı mı, hızlanma, sinirlilik oldu mu?',open:['bip']}),
+  t('k_se','Sedasyon / gündüz uyku'),
+  t('k_ep','Tremor / EPS / rijidite'),
+  t('k_ci','Cinsel yan etki'),
+  t('k_gi','GİS / ağız kuruluğu / kabızlık'),
+  t('k_dk','Duygusal küntlük'),
+  tx('k_kl','Kilo değişimi (kg)'),
+  tx('k_lb','Lab / izlem alarmı (Li, klozapin, metabolik, QTc)')
+]},
+trsm:{h:'TRSM · Ağır Ruhsal Bozukluk & İzlem',tag:'TRSM İZLEM',spec:1,prio:2,calc:'panss6',it:[
+  s('tr_uy','Tedavi / depo uyumu',['Düzenli','Aksatıyor','Reddediyor'],{r:1}),
+  tx('tr_lai','LAI (Depo antipsikotik) — ilaç, doz, son/sonraki tarih'),
+  tx('tr_klo','Klozapin izlemi (WBC / ANC, kabızlık, siyalore, miyokardit)'),
+  tx('tr_li','Lityum / Valproat izlemi (kan düzeyi, eGFR, TSH, Ca, KCFT)'),
+  t('k_ak','Akatizi / UKU-BARS (2 dk gözlem)',{r:1,q:'Öznel içsel huzursuzluk + nesnel bacak/gövde hareketi?'}),
+  t('tr_eps','EPS / Tardif diskinezi (AIMS ipucu)'),
+  s('tr_bk','Bakımveren yükü (0–5)',['0 (Yok)','1','2','3 (Orta)','4','5 (Tükenmiş)'],{r:1,q:'Bakımverenin tükenmişlik veya çatışma durumu nedir?'}),
+  s('tr_ev','Ev ziyareti / sosyal destek ihtiyacı',['Gerek yok','Planlandı','Acil sosyal müdahale'])
+]},
+dep:{h:'Depresyon · SIGECAPS',tag:'DEPRESYON',prio:2,it:[
+  t('d_cd','Öznel çökkün duygudurum',{q:'Son iki haftada çoğu gün kendinizi çökkün, kederli hissettiniz mi? (RDM duygulanımından ayrı değerlendirilir)',f:[s('d_cdr','Duygudurum tepkiselliği',['Korunmuş','Yok'],{q:'İyi bir haber gelince kısa da olsa açılıyor musunuz?'})]}),
+  t('d_an','Anhedoni',{r:1,q:'Eskiden keyif aldığınız şeylerden hâlâ tat alıyor musunuz?',f:[s('d_ant','Tür',['Beklenti / efor','Tüketim'],{q:'İçine girince zevk alabiliyor musunuz?'})]}),
+  t('d_uy','Uyku değişikliği (insomni/hipersomni)',{q:'Uykuya dalma, gece bölünme, erken uyanma mı; aşırı uyuma mı?',f:[m('d_uyt','Biçim',['Dalma >30 dk','Bölünme','Erken uyanma','Hipersomni'])]}),
+  t('d_su','Suçluluk / değersizlik',{q:'Kendinizi gereksiz yere suçladığınız, ailenize yük olduğunuzu düşündüğünüz oluyor mu?'}),
+  t('d_en','Enerji kaybı / kurşun ağırlığı'),
+  t('d_ko','Konsantrasyon / karar güçlüğü'),
+  t('d_is','İştah / kilo değişimi',{f:[s('d_ist','Yön',['Azalma','Artma']),tx('d_isk','Kilo (kg / süre)')]}),
+  t('d_pm','Psikomotor değişim',{q:'Gözleme dayanır.',f:[s('d_pmt','Tür',['Yavaşlama','Ajitasyon'])]}),
+  t('d_um','Umutsuzluk',{r:1,q:'Geleceğe dair en ufak bir düzelme umudunuz var mı?'}),
+  tx('d_sr','Süre (hafta)',{r:1}),
+  t('d_ps','Psikotik özellik (suçluluk / nihilistik)',{open:['psk']})
+]},
+bip:{h:'Bipolar Kilidi · DIGFAST',tag:'BİPOLAR KİLİDİ',prio:1,it:[
+  t('p_hm','Geçmiş hipomani / mani',{r:1,q:'Birkaç gün üst üste 3–4 saat uyuyup ertesi gün dinç ve aşırı enerjik kalktığınız bir dönem oldu mu?',f:[tx('p_hmd','Ne zaman, kaç gün')]}),
+  t('p_sw','Antidepresanla taşkınlık (switch)',{r:1,q:'Daha önce antidepresan başlayınca ilk haftalarda uykusuzluk, sinirlilik, hızlanma yaşadınız mı?'}),
+  t('p_kr','Karma özellik (şu an)',{r:1,q:'Çökkünlükle aynı anda içsel huzursuzluk, yarışan düşünceler, öfke var mı?'}),
+  t('p_ua','Uyku ihtiyacında azalma',{q:'Uyuyamamak (insomni) değil; az uyuyup yorgun olmamak.'}),
+  t('p_gr','Grandiyozite'),
+  t('p_fu','Fikir uçuşması / basınçlı konuşma'),
+  t('p_du','Dürtüsel harcama / riskli davranış'),
+  t('p_ai','Ailede bipolar bozukluk')
+]},
+anx:{h:'Anksiyete · PANİK-3K',tag:'ANKSİYETE',prio:2,it:[
+  t('a_ya','Kontrol edilemeyen tasalanma',{q:'Gündelik küçük konularda bile durduramadığınız endişe var mı?',f:[tx('a_yas','Süre (ay)')]}),
+  t('a_so','Somatik anksiyete',{f:[m('a_sot','Belirtiler',['Çarpıntı','Hava açlığı','Titreme','Terleme','GİS','Uyuşma','Kas gerginliği','Boğazda yumru'])]}),
+  t('a_pa','Panik atak',{q:'Durup dururken dakikalar içinde zirveye çıkan yoğun korku nöbeti?',f:[tx('a_pas','Son 1 ay sayı'),t('a_pae','Acil servis başvurusu'),t('a_pab','Beklenti anksiyetesi'),t('a_paf','Felaket bilişi (ölüm / çıldırma)')]}),
+  t('a_ag','Agorafobik kaçınma',{f:[m('a_agt','Nereler',['Toplu taşıma','Kalabalık / AVM','Yalnız kalma','Köprü / tünel','Evden çıkma'])]}),
+  t('a_sf','Sosyal kaygı',{q:'İnsan içinde konuşurken, yerken rezil olmaktan korkup kaçınıyor musunuz?'}),
+  t('a_ob','Obsesyon / kompulsiyon ipucu',{open:['okb']}),
+  t('a_tb','Tıbbi / madde nedeni sorgulandı',{r:1,q:'Kafein, enerji içeceği, tiroid, astım ilacı, steroid, madde?'})
+]},
+okb:{h:'OKB',tag:'OKB',prio:2,it:[
+  t('o_ob','Obsesyon',{r:1,f:[m('o_obt','Tema',['Bulaşma','Kuşku / kontrol','Zarar verme','Dini','Cinsel','Simetri','Biriktirme'])]}),
+  t('o_ko','Kompulsiyon',{r:1,f:[m('o_kot','Tür',['Yıkama','Kontrol','Sayma','Tekrarlama','Zihinsel ritüel','Güvence arama'])]}),
+  tx('o_su','Günlük süre (saat)'),
+  s('o_ic','İçgörü',['İyi','Orta','Zayıf','Sanrısal']),
+  t('o_ai','Aileyi ritüele katma'),
+  t('o_tk','Tik öyküsü')
+]},
+trv:{h:'Travma',tag:'TRAVMA',prio:2,it:[
+  tx('t_ol','Olay (kısa)',{r:1}),
+  t('t_yy','Yeniden yaşantılama (kabus / flashback)'),
+  t('t_ka','Hatırlatıcılardan kaçınma'),
+  t('t_ar','Aşırı uyarılmışlık / irkilme'),
+  t('t_bi','Olumsuz biliş / duygu'),
+  t('t_ds','Dissosiyasyon'),
+  t('t_sr','Süre 1 aydan uzun'),
+  t('t_gu','Süregiden tehlike (ev içi şiddet dahil)',{r:1,q:'Şu an güvende misiniz?'})
+]},
+psk:{h:'Psikoz',tag:'PSİKOZ',prio:2,it:[
+  t('s_sa','Sanrı',{f:[m('s_sat','Tema',['Perseküsyon','Referans','Kontrol / etkilenme','Grandiyöz','Somatik','Kıskançlık','Suçluluk / nihilistik'])]}),
+  t('s_va','Varsanı',{f:[m('s_vat','Modalite',['İşitsel','Görsel','Taktil','Koku']),t('s_em','Emir veren ses',{r:1})]}),
+  t('s_dz','Düşünce süreci bozukluğu'),
+  t('s_ng','Negatif belirti (apati / içe çekilme)'),
+  s('s_ic','İçgörü',['Var','Kısmi','Yok']),
+  t('s_hs','Sanrıya bağlı öfke / şiddet riski',{r:1}),
+  tx('s_ba','Başlangıç / süre')
+]},
+org:{h:'Organik Kırmızı Bayrak · MINE',tag:'ORGANİK',risk:1,prio:1,it:[
+  t('g_ab','Akut başlangıç / gün içi dalgalanma',{r:1}),
+  t('g_yo','Yönelim / dikkat bozukluğu',{r:1}),
+  t('g_ya','Olağandışı başlangıç yaşı (>50 yeni psikoz vb.)'),
+  t('g_nr','Nörolojik bulgu / kafa travması / nöbet'),
+  t('g_tb','Tıbbi hastalık / yeni ilaç (steroid, interferon…)'),
+  t('g_ms','Madde / yoksunluk ilişkisi',{open:['amk']}),
+  m('g_pl','İstenen tetkik / kons.',['Hemogram','Biyokimya','TSH','B12 / folat','Toksikoloji','EKG','Görüntüleme','EEG','Nöroloji kons.'])
+]},
+amk:{h:'Alkol / Madde · MİKTAR-YOK-EŞ-MOT',tag:'ALKOL/MADDE',spec:1,prio:1,calc:'amkb',it:[
+  m('m_md','Madde',['Alkol','Tütün','Esrar','Uyarıcı','Opioid','Sentetik kannabinoid','Pregabalin / BZD','Diğer'],{r:1}),
+  tx('m_sk','Son kullanım zamanı ve miktarı',{r:1,q:'En son ne zaman ve ne kadar kullandınız? (<72 saat alkol yoksunluk penceresi!)'}),
+  t('m_ka','Kontrol kaybı / aşerme'),
+  t('m_eo','Sabah içki (eye-opener)'),
+  t('m_yn','Geçmiş yoksunluk nöbeti / DT',{r:1}),
+  t('m_yb','Şu an yoksunluk bulgusu',{r:1,f:[m('m_ybt','Bulgu',['Tremor','Terleme','Taşikardi','Ajitasyon','Varsanı','Konfüzyon']),tx('m_ci','CIWA-Ar / COWS puanı (elle)')]}),
+  t('m_b1','Tiamin (B1) profilaksisi değerlendirildi',{q:'Riskli hastada glukozdan önce veya birlikte tiamin; hipoglisemide glukozu geciktirme. Wernicke şüphesinde parenteral.'}),
+  t('m_iv','IV kullanım'),
+  s('m_ad','Başvuru türü',['Gönüllü','Aile baskısı','Denetimli serbestlik','Kurumsal sevk']),
+  s('m_ev','Değişim evresi',['Farkındalık öncesi','Düşünme','Hazırlık','Eylem','Sürdürme','Relaps'])
+]},
+uyk:{h:'Uyku',tag:'UYKU',prio:2,it:[
+  tx('u_sa','Yatış – kalkış / toplam süre'),
+  m('u_ti','İnsomni tipi',['Dalma','Sürdürme','Erken uyanma','Dinlendirmeyen']),
+  t('u_ap','Horlama / tanıklı apne'),
+  t('u_hb','Huzursuz bacak'),
+  t('u_sk','Sirkadiyen kayma / gece ekranı'),
+  t('u_ka','Kafein / alkol / hipnotik'),
+  t('u_gu','Gündüz uyuklama')
+]},
+dhb:{h:'Erişkin DEHB',tag:'DEHB',prio:2,it:[
+  t('h_co','Belirtiler 12 yaş öncesinde',{r:1,q:'Okulda da hep son ana bırakır mıydınız, yoksa son aylarda mı başladı?'}),
+  t('h_su','Süreğen (atak dışında da var)',{r:1}),
+  t('h_ya','Dış yapıyla telafi'),
+  t('h_ik','İki ortamda bozulma'),
+  s('h_ol','Ölçek',['ASRS planlandı','ASRS yapıldı']),
+  t('h_ms','Uyarıcı / madde kullanımı',{open:['amk']})
+]},
+som:{h:'Bedensel Belirti',tag:'SOMATİK',prio:2,it:[
+  t('y_6a','6 aydan uzun, işlevi bozan yakınma'),
+  t('y_dg','Doktor doktor gezme'),
+  t('y_gv','Güvenceye rağmen hastalık kaygısı'),
+  t('y_ag','Baskın ağrı'),
+  tx('y_tt','Yapılan tetkikler (özet)'),
+  t('y_tb','Tıbbi açıklama değerlendirildi',{r:1})
+]},
+guv:{h:'Güvenlik · İNTİHAR-K (NICE NG225)',tag:'RİSK',risk:1,prio:0,it:[
+  t('r_iz','Ölüm / intihar düşüncesi',{r:1,fu:['+','?'],q:'"Uyusam da uyanmasam" dediğiniz oldu mu? Kendinize zarar verme düşüncesi geçti mi?',f:[
+    s('r_tp','Tür',['Pasif','Aktif'],{r:1}),
+    t('r_ni','Niyet',{r:1}),
+    t('r_pl','Plan / hazırlık',{r:1}),
+    t('r_er','Araç erişimi (ilaç, silah, kesici)',{r:1}),
+    tx('r_ko','Koruyucu etkenler',{r:1,q:'Sizi hayata bağlayan en güçlü şeyler neler?'}),
+    t('r_kp','Kriz planı & acil başvuru konuşuldu',{r:1})
+  ]}),
+  t('r_gg','Geçmiş girişim / kendine zarar',{r:1}),
+  t('r_hz','Başkasına zarar düşüncesi / tehdit',{r:1,fu:['+','?'],f:[tx('r_hzh','Hedef / plan / silah')]}),
+  t('r_oz','Özbakım / ihmal riski'),
+  t('r_ev','Bakımındaki kişiye risk (çocuk, yaşlı)')
+]},
+oyk:{h:'Öykü · ÖYKÜ-TİM',tag:'ÖZGEÇMİŞ',prio:3,it:[
+  tx('oy_on','Önceki tanı / yatış / ilk başvuru yaşı'),
+  tx('oy_il','Önceki ilaçlar (doz, süre, yanıt, kesme nedeni)'),
+  tx('oy_tb','Tıbbi hastalık / kafa travması / nöbet / alerji'),
+  tx('oy_di','Diğer ilaçlar (steroid, beta-bloker, tiroid…)'),
+  s('oy_ge','Gebelik / emzirme',['Uygulanmaz','Yok','Gebe','Emziriyor','Planlıyor'],{r:1}),
+  tx('oy_ai','Aile öyküsü (psikiyatrik / intihar)'),
+  t('oy_ma','Alkol / madde kullanımı',{r:1,open:['amk']}),
+  tx('oy_tu','Tütün (adet / gün)'),
+  tx('oy_so','Yaşam düzeni / destek / stresör')
+]},
+rdm:{h:'RDM · ASEPTIC (Duygudurum ≠ Duygulanım)',tag:'RDM',prio:2,it:[
+  s('rd_go','Görünüm / özbakım',['Yaşında, özbakımı yeterli','Özbakım azalmış','Dağınık','Uygunsuz']),
+  s('rd_tu','Tutum / işbirliği',['Doğal, işbirliğine açık','Kısıtlı','Savunmacı','Düşmanca']),
+  s('rd_pm','Psikomotor',['Olağan','Yavaşlama','Ajitasyon','Akatizi şüphesi']),
+  s('rd_ko','Konuşma',['Doğal','Yavaş / kısık','Hızlı / basınçlı','Dağınık']),
+  tx('rd_dd','Öznel duygudurum (hastanın kendi sözüyle)',{q:'Hastanın kendisini nasıl hissettiğini kendi kelimeleriyle yazın.'}),
+  s('rd_dl','Gözlenen duygulanım',['Ötimik','Çökkün','Anksiyöz','İrritabl','Öforik','Künt / kısıtlı','Labil','Uygunsuz'],{r:1,oo:{'Çökkün':['dep','bip'],'Anksiyöz':['anx'],'İrritabl':['bip'],'Öforik':['bip']}}),
+  s('rd_ds','Düşünce süreci',['Amaca yönelik','Çevresel / teğetsel','Fikir uçuşması','Çözülme','Blokaj'],{oo:{'Fikir uçuşması':['bip'],'Çözülme':['psk','org']}}),
+  m('rd_di','Düşünce içeriği',['Olağan','Ruminasyon','Değersizlik / suçluluk','Obsesyon','Şüphecilik','Sanrı','Ölüm / intihar'],{excl:['Olağan'],oo:{'Obsesyon':['okb'],'Sanrı':['psk','org'],'Şüphecilik':['psk'],'Değersizlik / suçluluk':['dep']}}),
+  s('rd_al','Algı',['Olağan','Varsanı','İllüzyon','Depersonalizasyon / derealizasyon'],{oo:{'Varsanı':['psk','org']}}),
+  s('rd_bi','Biliş (yönelim, dikkat, bellek)',['Korunmuş','Bozuk','Değerlendirilemedi'],{r:1,oo:{'Bozuk':['org']}}),
+  s('rd_ic','İçgörü',['Tam','Kısmi','Yok']),
+  s('rd_ya','Yargılama',['Olağan','Bozuk'])
+]},
+pln:{h:'Plan & Kapanış',tag:'PLAN',prio:3,it:[
+  tx('pl_ot','Ön tanı / değerlendirme',{r:1}),
+  tx('pl_at','Ayırıcı tanı'),
+  tx('pl_tx','Tedavi / değişiklik (ilaç, doz)',{r:1}),
+  tx('pl_ge','Gerekçe'),
+  m('pl_pe','Verilen psikoeğitim (yalnızca anlatılanlar)',PE_CARDS.map(c=>c.tag)),
+  m('pl_tt','Tetkik',['Hemogram','Biyokimya','TSH','B12 / folat','D vitamini','EKG','Toksikoloji','İlaç düzeyi','Prolaktin','Lipid / HbA1c']),
+  m('pl_ol','Ölçek',['BDÖ','BAÖ','HAM-D','Y-BOCS','ASRS','AUDIT-C','CIWA-Ar','PANSS-6','PUKİ','MDQ']),
+  t('pl_on','Aydınlatılmış onam / ortak karar',{r:1}),
+  t('pl_ac','Acil başvuru koşulları anlatıldı',{r:1}),
+  s('pl_ko','Kontrol',['1 hafta','2 hafta','4 hafta','6–8 hafta','3 ay'],{r:1}),
+  tx('pl_yo','Yönlendirme (psikoterapi, AMATEM, TRSM, kons.)')
+]}
+};
+
+const ORDER=['cer','bas','kon','trsm','dep','bip','anx','okb','trv','psk','org','amk','uyk','dhb','som','guv','oyk','rdm','pln'];
+const CORE={
+  ilk:['cer','bas','guv','oyk','rdm','pln'],
+  kont:['cer','kon','guv','rdm','pln'],
+  trsm:['cer','trsm','psk','guv','rdm','pln'],
+  amkb:['cer','bas','amk','guv','rdm','pln']
+};
+const MODE_META={
+  ilk:{lbl:'İlk Muayene · 15 dk',head:'PSİKİYATRİ POLİKLİNİK — İLK MUAYENE',ph:[[1,'Çerçeve: kim geldi, güvenilirlik'],[4,'Yakınma: BAŞVUR, açık uçlu başla'],[8,'Sendromal tarama + Bipolar/Organik kilitler'],[10,'Güvenlik: İNTİHAR-K, başkasına zarar'],[12,'RDM (ASEPTIC), biliş, içgörü'],[15,'Psikoeğitim, plan, kontrol tarihi']]},
+  kont:{lbl:'Kontrol · 10–15 dk',head:'PSİKİYATRİ POLİKLİNİK — KONTROL',ph:[[2,'Değişim ve ilaç uyumu'],[6,'Yan etkiler (2 dk akatizi!) ve aktivasyon'],[9,'Güvenlik ve güncel RDM'],[12,'Doz/tetkik kararı ve kontrol']]},
+  trsm:{lbl:'TRSM İzlem · 15 dk',head:'TRSM — AĞIR RUHSAL BOZUKLUK İZLEMİ',ph:[[3,'Uyum, LAI depo / klozapin / lityum izlemi'],[7,'PANSS-6 şiddet kriteri ve yan etki (UKU/BARS)'],[10,'Güvenlik ve bakımveren yükü'],[15,'RDM, sosyal plan, sonraki izlem']]},
+  amkb:{lbl:'AMKB · 15 dk',head:'ALKOL / MADDE BAĞIMLILIĞI (AMKB) DEĞERLENDİRMESİ',ph:[[3,'Madde, son kullanım (<72 sa?) ve miktar'],[8,'Yoksunluk, AUDIT-C / PAWSS / CIWA-Ar, Tiamin B1'],[11,'Eşlik eden ruhsal durum ve güvenlik'],[15,'Motivasyonel özet, plan, yönlendirme']]}
+};
+const TRIG=[
+  ['Çökkün / depresif',['dep','bip']],
+  ['Kaygı / panik',['anx']],
+  ['Takıntı (OKB)',['okb']],
+  ['Taşkınlık / irritabilite',['bip']],
+  ['Uykusuzluk',['uyk','bip']],
+  ['Sanrı / varsanı',['psk','org']],
+  ['Alkol / madde',['amk']],
+  ['Travma',['trv']],
+  ['Dikkat / erteleme (DEHB)',['dhb','bip']],
+  ['Bedensel yakınma',['som','anx']],
+  ['Konfüzyon / organik',['org']]
+];
+
+const PANSS_ITEMS=['P1 Sanrılar','P2 Kavramsal dağınıklık','P3 Varsanılar','N1 Künt duygulanım','N4 Sosyal çekilme','N6 Konuşma spontanlığında azalma'];
+const PAWSS_ITEMS=['Son 30 günde sarhoş olma','Alkol tedavi programı / AA katılımı öyküsü','Herhangi bir şiddette önceki yoksunluk','Blackout öyküsü','Yoksunluk nöbeti öyküsü','Deliryum tremens öyküsü','Son 90 günde alkol + BZD/barbitürat','Son 90 günde alkol + başka madde','Kan alkolü ≥200 mg/dL (ayaktan: son 24 saatte alkol)','Otonom hiperaktivite (nabız >120, tremor, terleme, ajitasyon, bulantı)'];
+
+let st={
+  mode:'ilk',
+  fmt:'short',
+  v:{},
+  d:{},
+  chips:new Set(),
+  manualOpen:new Set(),
+  collapsed:new Set(),
+  bookmark:null,
+  listMiss:false,
+  noteDirty:false,
+  calc:{audit:[null,null,null],pawssGate:null,pawss:new Set(),panss:[null,null,null,null,null,null]}
+};
+let why={}, open=[], showQ=true, SUG={};
+
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const has=it=>{const v=st.v[it.id];return Array.isArray(v)?v.length>0:(v!==undefined&&v!=='')};
+const folVis=it=>{if(!it.f)return false;const v=st.v[it.id];if(it.k==='t')return (it.fu||['+']).includes(v);if(it.fw)return it.fw.includes(v);return has(it)};
+
+function walk(list,fn){for(const it of list){fn(it);if(folVis(it))walk(it.f,fn)}}
+function walkAll(list,fn){for(const it of list){fn(it);if(it.f)walkAll(it.f,fn)}}
+
+// Fix #2: Clear ghost descendant answers when parent hides its children
+function clearHiddenChildren(it){
+  if(!it||!it.f)return;
+  if(!folVis(it)){
+    walkAll(it.f,c=>{delete st.v[c.id];delete st.d[c.id];});
+  }else{
+    for(const c of it.f)clearHiddenChildren(c);
+  }
+}
+
+// Fix #1: Check if module holds any recorded clinical data (keeps data visibility-independent)
+function modHasData(k){
+  let found=false;
+  walkAll(M[k].it,it=>{if(has(it)||st.d[it.id])found=true;});
+  if(k==='amk'&&(st.calc.audit.some(x=>x!==null)||st.calc.pawssGate!==null))found=true;
+  if(k==='trsm'&&st.calc.panss.some(x=>x!==null))found=true;
+  return found;
+}
+
+// Cross-module suggestions (never auto-fills)
+function computeSug(){
+  SUG={};
+  const di=st.v.rd_di||[];
+  const add=(id,w)=>{if(!has(find(id)))SUG[id]=w};
+  if(di.includes('Obsesyon'))add('o_ob','RDM: obsesyon');
+  if(di.includes('Sanrı'))add('s_sa','RDM: sanrı');
+  if(di.includes('Ölüm / intihar'))add('r_iz','RDM: ölüm/intihar içeriği');
+  if(st.v.rd_al==='Varsanı')add('s_va','RDM: varsanı');
+  if(st.v.rd_dl==='Çökkün')add('d_cd','RDM: çökkün duygulanım (öznel duygudurumu sor)');
+  if(st.mode==='kont'||st.mode==='trsm'){if(st.v.rd_pm==='Akatizi şüphesi')add('k_ak','RDM: akatizi şüphesi');}
+  if(st.v.s_va==='+'&&!st.v.rd_al)SUG.rd_al='Psikoz: varsanı işaretli';
+  if(st.v.s_sa==='+'&&!di.includes('Sanrı'))SUG.rd_di='Psikoz: sanrı işaretli';
+  if(st.v.r_iz==='+'&&!di.includes('Ölüm / intihar')&&!SUG.rd_di)SUG.rd_di='Risk: ölüm/intihar düşüncesi VAR';
+}
+
+function derive(){
+  const set=new Set(CORE[st.mode]);why={};
+  for(const k of st.manualOpen){if(!set.has(k)){set.add(k);why[k]='Aramadan açıldı'}}
+  for(const i of st.chips)for(const k of TRIG[i][1]){if(!set.has(k)){set.add(k);why[k]='Tetik: '+TRIG[i][0]}}
+  for(let n=0;n<6;n++){
+    let added=false;
+    for(const k of [...set])walk(M[k].it,it=>{
+      let tgt=[];
+      if(it.open&&st.v[it.id]==='+')tgt=it.open;
+      if(it.oo){
+        const v=st.v[it.id];const vs=Array.isArray(v)?v:[v];
+        for(const x of vs)if(it.oo[x])tgt=tgt.concat(it.oo[x]);
+      }
+      for(const g of tgt)if(!set.has(g)){
+        set.add(g);
+        why[g]=M[k].h.split(' ·')[0]+': '+it.l+(it.oo?' = '+[].concat(st.v[it.id]).filter(x=>it.oo[x]).join(', '):'');
+        added=true;
+      }
+    });
+    if(!added)break;
+  }
+  // Fix #1: Never drop a module that already contains recorded clinical data
+  for(const k of ORDER){
+    if(!set.has(k)&&modHasData(k)){
+      set.add(k);
+      why[k]='Kayıtlı veri korunuyor';
+    }
+  }
+  open=ORDER.filter(k=>set.has(k));
+}
+
+// Fix #5: Priority-sorted missing required fields (P0 Güvenlik first!)
+function missing(){
+  const out=[], seen=new Set();
+  for(const k of open)walk(M[k].it,it=>{
+    if((it.r||SUG[it.id])&&!has(it)&&!seen.has(it.id)){seen.add(it.id);out.push([k,it,M[k].prio??2])}
+  });
+  out.sort((a,b)=>a[2]-b[2]);
+  return out;
+}
+
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function auditScore(){return st.calc.audit.every(x=>x!==null)?sum(st.calc.audit):null}
+function pawssScore(){return st.calc.pawssGate==='Evet'?st.calc.pawss.size:null}
+function panssScore(){return st.calc.panss.every(x=>x!==null)?sum(st.calc.panss):null}
+
+function getAlerts(){
+  const al=[];
+  const v=st.v, di=v.rd_di||[];
+
+  // Fix #4: Cross-section contradiction checks (P0)
+  const contra=[];
+  if(di.includes('Ölüm / intihar')&&v.r_iz==='-')contra.push({txt:'RDM\'de "Ölüm / intihar" seçili ama Güvenlik\'te "YOK" işaretli.',go:'r_iz'});
+  if(di.includes('Sanrı')&&v.s_sa==='-')contra.push({txt:'RDM\'de "Sanrı" seçili ama Psikoz modülünde "YOK" işaretli.',go:'s_sa'});
+  if(v.rd_al==='Varsanı'&&v.s_va==='-')contra.push({txt:'RDM\'de "Varsanı" seçili ama Psikoz modülünde "YOK" işaretli.',go:'s_va'});
+  if(di.includes('Obsesyon')&&v.o_ob==='-')contra.push({txt:'RDM\'de "Obsesyon" seçili ama OKB modülünde "YOK" işaretli.',go:'o_ob'});
+  for(const c of contra){
+    al.push({cls:'',title:'ÇELİŞKİLİ KAYIT UYARISI',msg:c.txt+' Kopyalamadan önce düzelt.',go:c.go});
+  }
+  if(v.rd_pm==='Akatizi şüphesi'&&v.k_ak==='-'){
+    al.push({cls:'amber',title:'RDM ↔ Kontrol Farkı (Akatizi)',msg:'RDM\'de "Akatizi şüphesi" seçili, Kontrol/TRSM\'de "YOK" işaretli. Muayene ile dışlandıysa RDM\'yi güncelle.' ,go:'rd_pm'});
+  }
+
+  // 1. Karma özellik / bipolar spektrum (DSM-5)
+  const hasDep=open.includes('dep')||v.rd_dl==='Çökkün'||v.d_cd==='+';
+  const strong=[['p_kr','karma özellik'],['p_ua','uyku ihtiyacında azalma'],['p_fu','fikir uçuşması/basınçlı konuşma'],['p_gr','grandiyozite'],['p_du','riskli davranış'],['p_hm','geçmiş hipomani/mani'],['p_sw','antidepresanla switch öyküsü']].filter(([id])=>v[id]==='+').map(x=>x[1]);
+  if(v.rd_dl==='Öforik')strong.push('öforik duygulanım');
+  if(v.rd_ds==='Fikir uçuşması')strong.push('RDM fikir uçuşması');
+  const soft=[v.rd_dl==='İrritabl'&&'irritabilite',v.rd_pm==='Ajitasyon'&&'ajitasyon',v.d_pmt==='Ajitasyon'&&'ajitasyon'].filter(Boolean);
+  if(hasDep&&strong.length){
+    al.push({cls:'',title:'Bipolar spektrum / karma özellik ipucu',
+      msg:`Çökkünlükle birlikte: ${[...new Set(strong)].join(', ')}. Antidepresan monoterapisi öncesi yeniden değerlendir; DIGFAST maddelerini ve süreyi doğrula. DSM-5 karma özellik belirleyicisi örtüşmeyen ≥3 belirti ister.`});
+  }else if(hasDep&&soft.length){
+    al.push({cls:'amber',title:'Karma özelliği sorgula',
+      msg:`${[...new Set(soft)].join(', ')} işaretli. Bunlar DSM-5'te örtüşen belirtidir ve tek başına karma özellik saydırmaz; uyku ihtiyacında azalma, fikir uçuşması, grandiyozite ve riskli davranışı ayrıca sor.`});
+  }
+  // 2. Alkol yoksunluğu ve tiamin
+  const hasAlc=(v.m_md||[]).includes('Alkol');
+  const pw=pawssScore();
+  if(hasAlc&&(v.m_yb==='+'||v.m_yn==='+'||(pw!==null&&pw>=4))){
+    al.push({cls:'',title:'Komplike yoksunluk ve tiamin kilidi',
+      msg:`${pw!==null&&pw>=4?`PAWSS ${pw}/10 (≥4 yüksek risk; ayaktan ortamda geçerliliği gösterilmemiş). `:''}Riskli hastada tiamini glukozdan önce veya birlikte ver; hipoglisemide glukozu geciktirme. Deliryum tremens (dalgalı bilinç, otonom fırtına) ile alkol halüsinozunu (bilinç açık) ayırt et.`});
+  }
+  // 3. Organik kırmızı bayrak
+  if(v.rd_bi==='Bozuk'||v.g_ab==='+'||v.g_yo==='+'||v.g_ya==='+'||(v.s_vat||[]).includes('Görsel')||(v.s_vat||[]).includes('Taktil')){
+    al.push({cls:'',title:'Organik kırmızı bayrak (MINE)',
+      msg:'Biliş/yönelim bozukluğu, akut başlangıç, atipik yaş veya görsel/taktil varsanı var. Deliryum ve metabolik, nörolojik, ilaç/madde nedenlerini dışla.'});
+  }
+  // 4. Akatizi
+  if(v.k_ak==='+'||v.rd_pm==='Akatizi şüphesi'){
+    al.push({cls:'amber',title:'Akatizi ayrımı (BARS, 2 dk)',
+      msg:'Öznel iç huzursuzluk + nesnel oturma/ayakta durma gözlemi. Doz artışı veya ilaç değişimiyle zamansal ilişkiyi sor. Anksiyete/ajitasyon sanıp dozu artırma.'});
+  }
+  // 5. Güvenlik
+  if(v.r_iz==='+'||v.r_hz==='+'){
+    al.push({cls:'',title:'Güvenlik değerlendirmesini belgele (NICE NG225)',
+      msg:'Risk aracı veya düşük/orta/yüksek etiketi geleceği öngörmez. Tür, niyet, plan, araç erişimi, koruyucu etkenler, kriz planı ve gözetim/yatış kararının gerekçesini yaz.'});
+  }
+  const riskUnc=open.includes('guv')?M.guv.it.filter(it=>it.k==='t'&&(v[it.id]==='?'||v[it.id]==='D')).map(it=>it.l):[];
+  if(riskUnc.length){
+    al.push({cls:'amber',title:'Risk alanında belirsiz / değerlendirilemeyen madde',
+      msg:`${riskUnc.join(', ')}. Belirsizlik "yok" değildir: nedenini (ör. yakın bilgisi gerekli, iletişim kısıtlı) ve sonraki adımı nota yaz.`});
+  }
+  // 6. Psikoeğitim fırsatı
+  if(v.a_pa==='+'||(v.a_sot||[]).includes('Hava açlığı')){
+    al.push({cls:'blue',title:'60 sn psikoeğitim fırsatı',
+      msg:'Panik / hava açlığı işaretli: Kart 1 (panik alarmı) veya Kart 2 (hiperventilasyon).',pe:true});
+  }
+  return al;
+}
+
+function quadCtl(it){
+  const v=st.v[it.id];
+  const labels={'+':'Var','-':'Yok','?':'Belirsiz','D':'Değerlendirilemedi'};
+  return `<div class="quad" role="group" aria-label="${esc(it.l)}">${['+','-','?','D'].map(x=>
+    `<button data-i="${it.id}" data-v="${x}" aria-pressed="${v===x}" title="${labels[x]}" aria-label="${labels[x]}">${x==='-'?'−':x}</button>`
+  ).join('')}</div>`;
+}
+
+function bodyCtl(it){
+  const v=st.v[it.id];
+  if(it.k==='s'||it.k==='m')return `<div class="opts">${it.o.map(o=>{
+    const on=it.k==='s'?v===o:(v||[]).includes(o);
+    return `<button class="chip" data-i="${it.id}" data-o="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`;
+  }).join('')}</div>`;
+  if(it.k==='x')return `<div class="txt"><input data-t="${it.id}" value="${esc(v)}" aria-label="${esc(it.l)}"></div>`;
+  if(it.k==='t'&&v==='+'&&!it.f)return `<div class="det"><input data-dt="${it.id}" value="${esc(st.d[it.id])}" placeholder="ayrıntı (isteğe bağlı)" aria-label="${esc(it.l)} ayrıntı"></div>`;
+  return '';
+}
+
+function itemHtml(it,miss){
+  const full=it.k!=='t';
+  const sg=SUG[it.id];
+  return `<div class="it${full?' full':''}${miss.has(it.id)?' miss':''}${sg?' sug':''}" id="it-${it.id}">
+    <span class="lab">${esc(it.l)}${it.r?'<span class="req" title="Zorunlu">*</span>':''}${sg?`<span class="sug-tag">${esc(sg)} → sor ve işaretle</span>`:''}</span>
+    ${it.k==='t'?quadCtl(it):''}
+    ${it.q?`<div class="q">${esc(it.q)}</div>`:''}
+    ${bodyCtl(it)}
+    ${folVis(it)?`<div class="fol">${it.f.map(f=>itemHtml(f,miss)).join('')}</div>`:''}
+  </div>`;
+}
+
+function sel(attr,i,opts,cur){return `<select data-${attr}="${i}"><option value=""${cur===null?' selected':''}>— seç —</option>${opts.map((l,j)=>`<option value="${j}"${cur===j?' selected':''}>${esc(l)}</option>`).join('')}</select>`}
+
+function calcHtml(type){
+  if(type==='amkb'){
+    const a=auditScore(), aN=st.calc.audit.filter(x=>x!==null).length;
+    const aTxt=a===null?`${aN}/3 yanıtlandı`:`Puan ${a}/12 · ${a>=4?'pozitif (E≥4, K≥3)':a===3?'kadında pozitif (K≥3)':'eşik altı'}`;
+    const pw=pawssScore(), g=st.calc.pawssGate;
+    return `
+    <div class="calc">
+      <div class="calc-h"><strong>AUDIT-C (0–12)</strong><span class="calc-res${a===null?'':a>=4?' high':a===3?'':' ok'}">${aTxt}</span></div>
+      <div class="calc-grid">
+        <div class="calc-f"><label>1. Ne sıklıkla alkol?</label>${sel('aud',0,['0 · Hiç','1 · Ayda ≤1','2 · Ayda 2–4','3 · Haftada 2–3','4 · Haftada ≥4'],st.calc.audit[0])}</div>
+        <div class="calc-f"><label>2. İçtiği günde kaç standart içki?</label>${sel('aud',1,['0 · 1–2','1 · 3–4','2 · 5–6','3 · 7–9','4 · ≥10'],st.calc.audit[1])}</div>
+        <div class="calc-f"><label>3. Tek seferde ≥6 içki ne sıklıkla?</label>${sel('aud',2,['0 · Hiç','1 · Ayda <1','2 · Ayda 1','3 · Haftada 1','4 · Her gün / neredeyse'],st.calc.audit[2])}</div>
+      </div>
+      <div class="calc-note">Puan yalnızca üç soru da yanıtlanınca hesaplanır; boş soru 0 sayılmaz.</div>
+    </div>
+    <div class="calc">
+      <div class="calc-h"><strong>PAWSS (0–10, ≥4 yüksek risk)</strong><span class="calc-res${pw===null?'':pw>=4?' high':' ok'}">${g==='Hayır'?'Eşik olumsuz: uygulanmaz':pw===null?'Önce eşik sorusu':`PAWSS ${pw}/10${pw>=4?' · yüksek risk':''}`}</span></div>
+      <div class="calc-f" style="margin-bottom:6px"><label>Eşik: son 30 günde alkol aldı mı / başvuruda kan alkolü pozitif mi?</label>
+        <div class="opts">${['Evet','Hayır'].map(o=>`<button class="chip" data-pg="${o}" aria-pressed="${g===o}">${o}</button>`).join('')}</div></div>
+      ${g==='Evet'?`<div class="calc-checks">${PAWSS_ITEMS.map((l,i)=>`<label><input type="checkbox" data-paw="${i}"${st.calc.pawss.has(i)?' checked':''}>${i+1}. ${esc(l)}</label>`).join('')}</div>`:''}
+      <div class="calc-note">Yatan hastada geçerlenmiştir; ayaktan ortamda doğrulanmamıştır, klinik yargıyla kullan. CIWA-Ar: &lt;10 hafif · 10–18 orta · ≥19 ağır. COWS: 5–12 hafif · 13–24 orta · 25–36 orta-ağır · &gt;36 ağır.</div>
+    </div>`;
+  }
+  if(type==='panss6'){
+    const tot=panssScore(), n=st.calc.panss.filter(x=>x!==null).length;
+    const rem=tot!==null&&st.calc.panss.every(x=>x<=3);
+    return `
+    <div class="calc">
+      <div class="calc-h"><strong>PANSS-6 (her madde 1–7)</strong><span class="calc-res${tot===null?'':rem?' ok':' high'}">${tot===null?`${n}/6 puanlandı`:`Toplam ${tot}/42 · şiddet kriteri ${rem?'sağlanıyor (tümü ≤3)':'sağlanmıyor'}`}</span></div>
+      <div class="calc-grid">${PANSS_ITEMS.map((l,i)=>`<div class="calc-f"><label>${esc(l)}</label>${sel('pan',i,['1','2','3','4','5','6','7'],st.calc.panss[i]===null?null:st.calc.panss[i]-1)}</div>`).join('')}</div>
+      <div class="calc-note">Remisyon (Andreasen) için şiddet kriterine ek olarak ≥6 ay süre gerekir. Puanlanmayan madde "1" sayılmaz.</div>
+    </div>`;
+  }
+  return '';
+}
+
+function render(){
+  derive();computeSug();
+  const ms=missing(), miss=new Set(ms.map(x=>x[1].id));
+  $('modeLbl').textContent=MODE_META[st.mode].lbl;
+  $('chips').innerHTML=TRIG.map((tr,i)=>{
+    const on=st.chips.has(i);
+    const auto=!on&&tr[1].every(k=>open.includes(k))&&tr[1].some(k=>!CORE[st.mode].includes(k));
+    return `<button class="chip${auto?' auto':''}" data-c="${i}" aria-pressed="${on}">${esc(tr[0])}</button>`;
+  }).join('');
+
+  $('mods').innerHTML=open.map(k=>{
+    const mo=M[k];
+    let tot=0,done=0;
+    walk(mo.it,it=>{if(it.r||SUG[it.id]){tot++;if(has(it))done++}});
+    const col=st.collapsed.has(k), pin=st.bookmark===k;
+    const kept=why[k]==='Kayıtlı veri korunuyor';
+    return `<section class="mod${mo.risk?' risk':''}${mo.spec?' spec':''}${col?' collapsed':''}" id="mod-${k}">
+      <div class="mh">
+        <div class="mh-l">
+          <h2>${esc(mo.h)}</h2>
+          ${why[k]?`<span class="why${kept?' kept':''}">${esc(why[k])}</span>`:''}
+        </div>
+        <div class="mh-r">
+          ${tot?`<span class="cnt${done===tot?' done':''}">zorunlu ${done}/${tot}</span>`:''}
+          <button class="icon-btn${pin?' pinned':''}" data-pin="${k}" title="Görüşme Yer İmi">${pin?'Yer İmi ★':'Yer İmi'}</button>
+          <button class="icon-btn" data-col="${k}" title="Daralt / Genişlet">${col?'▸ Aç':'▾'}</button>
+        </div>
+      </div>
+      <div class="mbody">
+        ${mo.it.map(it=>itemHtml(it,miss)).join('')}
+        ${mo.calc?calcHtml(mo.calc):''}
+      </div>
+    </section>`;
+  }).join('');
+  renderSide(ms);
+}
+
+function renderSide(ms){
+  ms=ms||missing();
+  let tot=0;const seen=new Set();
+  for(const k of open)walk(M[k].it,it=>{if((it.r||SUG[it.id])&&!seen.has(it.id)){seen.add(it.id);tot++}});
+
+  if(st.bookmark&&M[st.bookmark]){
+    $('bmark').classList.add('show');
+    $('bmarkTxt').textContent='Yer İmi: '+M[st.bookmark].h.split(' ·')[0];
+  }else{$('bmark').classList.remove('show')}
+
+  const al=getAlerts();
+  $('alerts').innerHTML=al.map(a=>`<div class="alert ${a.cls}"><strong>${esc(a.title)}</strong>${esc(a.msg)}${a.pe?`<div class="a-act"><button class="btn sm" data-open-pe="1">Psikoeğitim Kartlarını Aç</button></div>`:''}${a.go?`<div class="a-act"><button class="btn sm" data-go="${a.go}">İlgili alana git →</button></div>`:''}</div>`).join('');
+
+  $('cov').innerHTML=`<div class="cov-h"><div><b class="${ms.length?'no':'ok'}">${tot-ms.length}/${tot}</b> zorunlu alan tamam</div></div>${ms.length?`<ul>${ms.slice(0,14).map(([k,it,p])=>`<li><button class="${p===0?'p0':''}" data-go="${it.id}">${p===0?'⚠ ':''}${esc(it.l)}</button></li>`).join('')}${ms.length>14?`<li style="align-self:center;font-size:12px">+${ms.length-14}</li>`:''}</ul>`:''}`;
+  $('d-n').textContent=ms.length;
+  $('dirtyBar').classList.toggle('show',st.noteDirty);
+  if(!st.noteDirty)$('note').value=buildNote();
+  $('guard').classList.remove('show');
+}
+
+function valStr(it){const v=st.v[it.id];return Array.isArray(v)?v.join(', '):v}
+function quadTxt(v){return v==='+'?'VAR':v==='-'?'YOK':v==='?'?'belirsiz':'değerlendirilemedi'}
+
+function subStr(it,risk){
+  const p=[];
+  if(st.d[it.id])p.push(st.d[it.id]);
+  if(folVis(it))for(const f of it.f){
+    if(!has(f))continue;
+    if(f.k==='t'){
+      const v=st.v[f.id];
+      p.push(risk?`${f.l}: ${quadTxt(v)}`:(v==='+'?f.l+(subStr(f)?' '+subStr(f):''):`${f.l} (${quadTxt(v).toLowerCase()})`));
+    }else p.push(`${f.l}: ${valStr(f)}`);
+  }
+  return p.length?'('+p.join('; ')+')':'';
+}
+
+function calcSummary(k){
+  const out=[];
+  if(k==='amk'){
+    const a=auditScore();if(a!==null)out.push(`AUDIT-C: ${a}/12`);
+    if(st.calc.pawssGate==='Hayır')out.push('PAWSS: eşik olumsuz');
+    const p=pawssScore();if(p!==null)out.push(`PAWSS: ${p}/10${p>=4?' (yüksek risk)':''}`);
+  }
+  if(k==='trsm'){const tot=panssScore();if(tot!==null)out.push(`PANSS-6: ${tot}/42 (şiddet kriteri ${st.calc.panss.every(x=>x<=3)?'sağlanıyor':'sağlanmıyor'})`);}
+  return out;
+}
+
+function buildRdmProse(){
+  const p=[];
+  if(st.v.rd_go)p.push(`Görünüm/özbakım: ${st.v.rd_go.toLowerCase()}.`);
+  if(st.v.rd_tu)p.push(`Tutum ve işbirliği: ${st.v.rd_tu.toLowerCase()}.`);
+  if(st.v.rd_pm)p.push(`Psikomotor aktivite: ${st.v.rd_pm.toLowerCase()}.`);
+  if(st.v.rd_ko)p.push(`Konuşma: ${st.v.rd_ko.toLowerCase()}.`);
+  if(st.v.rd_dd||st.v.rd_dl){
+    const dd=st.v.rd_dd?`öznel duygudurum "${st.v.rd_dd}"`:'';
+    const dl=st.v.rd_dl?`gözlenen duygulanım ${st.v.rd_dl.toLowerCase()}`:'';
+    p.push([dd,dl].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())+'.');
+  }
+  if(st.v.rd_ds)p.push(`Düşünce süreci: ${st.v.rd_ds.toLowerCase()}.`);
+  if(has(find('rd_di')))p.push(`Düşünce içeriği: ${valStr(find('rd_di')).toLowerCase()}.`);
+  if(st.v.rd_al)p.push(`Algı: ${st.v.rd_al.toLowerCase()}.`);
+  if(st.v.rd_bi)p.push(`Bilişsel işlevler (yönelim, dikkat, bellek): ${st.v.rd_bi.toLowerCase()}.`);
+  if(st.v.rd_ic||st.v.rd_ya){
+    const a=[];
+    if(st.v.rd_ic)a.push(`içgörü ${st.v.rd_ic.toLowerCase()}`);
+    if(st.v.rd_ya)a.push(`yargılama ${st.v.rd_ya.toLowerCase()}`);
+    p.push(a.join(', ').replace(/^./,c=>c.toUpperCase())+'.');
+  }
+  return p.length?`RUHSAL DURUM MUAYENESİ: ${p.join(' ')}`:'RUHSAL DURUM MUAYENESİ: Henüz bulgu işaretlenmedi.';
+}
+
+function buildNote(){
+  if(st.fmt==='rdm')return buildRdmProse();
+
+  const L=[MODE_META[st.mode].head];
+  // Fix #1: Scan ORDER (all modules with recorded data), never dropping data due to UI state
+  if(st.fmt==='short'){
+    for(const k of ORDER){
+      const mo=M[k];
+      const pos=[],neg=[],unk=[],na=[],oth=[];
+      for(const it of mo.it){
+        if(!has(it))continue;
+        const v=st.v[it.id];
+        if(it.k==='t'){
+          if(mo.risk){oth.push(`${it.l}: ${quadTxt(v)}${folVis(it)&&subStr(it,1)?' '+subStr(it,1):''}`);continue}
+          if(v==='+')pos.push(it.l+(subStr(it)?' '+subStr(it):''));
+          else if(v==='-')neg.push(it.l);
+          else if(v==='?')unk.push(it.l);
+          else if(v==='D')na.push(it.l);
+        }else oth.push(`${it.l}: ${valStr(it)}${subStr(it)?' '+subStr(it):''}`);
+      }
+      const cs=calcSummary(k);
+      const seg=[pos.length&&'(+) '+pos.join(', '),neg.length&&'(−) '+neg.join(', '),unk.length&&'(?) '+unk.join(', '),na.length&&'(D) '+na.join(', '),...oth,...cs].filter(Boolean);
+      if(seg.length)L.push(`${mo.tag}: ${seg.join(' | ')}`);
+    }
+  }else{
+    for(const k of ORDER){
+      if(k==='rdm'){const r=buildRdmProse();if(!r.includes('Henüz'))L.push(r);continue}
+      const mo=M[k];
+      const sents=[], pos=[], neg=[], unk=[], na=[];
+      for(const it of mo.it){
+        if(!has(it))continue;
+        const v=st.v[it.id];
+        if(it.k==='t'){
+          if(mo.risk){sents.push(`${it.l} ${quadTxt(v).toLowerCase()}${folVis(it)&&subStr(it,1)?' '+subStr(it,1):''}.`);continue}
+          if(v==='+')pos.push(it.l.toLowerCase()+(subStr(it)?' '+subStr(it):''));
+          else if(v==='-')neg.push(it.l.toLowerCase());
+          else if(v==='?')unk.push(it.l.toLowerCase());
+          else if(v==='D')na.push(it.l.toLowerCase());
+        }else sents.push(`${it.l}: ${valStr(it)}${subStr(it)?' '+subStr(it):''}.`);
+      }
+      if(pos.length)sents.push(`Mevcut bulgular: ${pos.join(', ')}.`);
+      if(neg.length)sents.push(`Tariflenmeyen/saptanmayanlar: ${neg.join(', ')}.`);
+      if(unk.length)sents.push(`Belirsiz: ${unk.join(', ')}.`);
+      if(na.length)sents.push(`Değerlendirilemedi: ${na.join(', ')}.`);
+      const cs=calcSummary(k);
+      if(cs.length)sents.push(cs.join('; ')+'.');
+      if(sents.length)L.push(`${mo.tag}: ${sents.join(' ')}`);
+    }
+  }
+  const sc=$('scratch').value.trim();
+  if(sc)L.push('EK: '+sc);
+  if(st.listMiss){const ms=missing();if(ms.length)L.push('DEĞERLENDİRİLMEYEN ZORUNLU ALANLAR: '+ms.map(x=>x[1].l).join(', '));}
+  return L.join('\n\n');
+}
+
+function find(id){
+  let r=null;
+  for(const k in M)w(M[k].it);
+  function w(l){for(const it of l){if(it.id===id)r=it;if(it.f)w(it.f)}}
+  return r;
+}
+
+function findModOf(id){
+  for(const k of ORDER){
+    let found=false;walkAll(M[k].it,it=>{if(it.id===id)found=true});
+    if(found)return k;
+  }
+  return null;
+}
+
+function go(id){
+  const k=findModOf(id);
+  if(k){
+    if(!open.includes(k))st.manualOpen.add(k);
+    st.collapsed.delete(k);
+    render();
+  }
+  const el=$('it-'+id);if(!el)return;
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+  el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
+  const b=el.querySelector('button,input');if(b)b.focus({preventScroll:true});
+}
+
+// Search index across all 18 modules
+const SEARCH_IDX=[];
+for(const k of ORDER){
+  walkAll(M[k].it,it=>{
+    SEARCH_IDX.push({k,id:it.id,l:it.l,mod:M[k].h.split(' ·')[0],hay:(it.l+' '+(it.q||'')+' '+M[k].h+' '+(it.o?it.o.join(' '):'')).toLocaleLowerCase('tr')});
+  });
+}
+
+function renderSearch(q){
+  const box=$('qres');
+  const s=q.trim().toLocaleLowerCase('tr');
+  if(!s){box.classList.remove('show');box.innerHTML='';return}
+  const hits=SEARCH_IDX.filter(x=>x.hay.includes(s)).slice(0,12);
+  if(!hits.length){box.innerHTML='<div style="padding:10px 12px;font-size:13px;color:var(--mut)">Eşleşen madde bulunamadı.</div>';box.classList.add('show');return}
+  box.innerHTML=hits.map(h=>`<button data-sgo="${h.id}"><span>${esc(h.l)}</span><span class="sr-mod">${esc(h.mod)}</span></button>`).join('');
+  box.classList.add('show');
+}
+
+function renderPeDialog(){
+  const sel=new Set(st.v.pl_pe||[]);
+  $('peList').innerHTML=PE_CARDS.map(c=>{
+    const done=sel.has(c.tag);
+    return `<div class="pe-card${done?' done':''}">
+      <h3>${esc(c.title)}</h3>
+      <p>${esc(c.text)}</p>
+      <div class="pe-soc">10 sn Sokratik: ${esc(c.soc)}</div>
+      <button class="btn sm${done?'':' pri'}" data-pe-tag="${esc(c.tag)}">${done?'✓ Anlatıldı olarak işaretli (Kaldır)':'Hastaya anlatıldı olarak işaretle'}</button>
+    </div>`;
+  }).join('');
+}
+
+async function doCopy(){
+  const n=$('note');
+  try{await navigator.clipboard.writeText(n.value);$('copy').textContent='Kopyalandı ✓'}
+  catch(_){
+    n.select();
+    try{document.execCommand('copy');$('copy').textContent='Kopyalandı ✓'}
+    catch(__){$('copy').textContent='Metni seçip kopyala'}
+  }
+  $('guard').classList.remove('show');
+  setTimeout(()=>$('copy').textContent='Notu kopyala',1800);
+}
+
+// Event Listeners
+$('qsearch').addEventListener('input',e=>renderSearch(e.target.value));
+$('qres').addEventListener('click',e=>{
+  const b=e.target.closest('[data-sgo]');if(!b)return;
+  $('qsearch').value='';$('qres').classList.remove('show');
+  go(b.dataset.sgo);
+});
+document.addEventListener('click',e=>{if(!e.target.closest('.search-box'))$('qres').classList.remove('show')});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('qsearch').focus();$('qsearch').select()}
+  if(e.key==='Escape')$('qres').classList.remove('show');
+});
+
+$('mods').addEventListener('click',e=>{
+  const pin=e.target.closest('[data-pin]');
+  if(pin){const k=pin.dataset.pin;st.bookmark=st.bookmark===k?null:k;render();return}
+  const col=e.target.closest('[data-col]');
+  if(col){const k=col.dataset.col;st.collapsed.has(k)?st.collapsed.delete(k):st.collapsed.add(k);render();return}
+  const pg=e.target.closest('[data-pg]');
+  if(pg){const o=pg.dataset.pg;st.calc.pawssGate=st.calc.pawssGate===o?null:o;if(st.calc.pawssGate!=='Evet')st.calc.pawss.clear();const y=scrollY;render();scrollTo(0,y);return}
+
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.dataset.i;if(!id)return;
+  const it=find(id);
+  if(b.dataset.v){
+    st.v[id]=st.v[id]===b.dataset.v?undefined:b.dataset.v;
+    if(st.v[id]!=='+')delete st.d[id];
+    clearHiddenChildren(it);
+  }else if(b.dataset.o!==undefined){
+    const o=b.dataset.o;
+    if(it.k==='s'){
+      st.v[id]=st.v[id]===o?undefined:o;
+      clearHiddenChildren(it);
+    }else{
+      const a=new Set(st.v[id]||[]);
+      if(a.has(o)){a.delete(o)}
+      else{
+        // Fix #3: Mutually exclusive chips (Yok / Olağan)
+        if(it.excl&&it.excl.includes(o)){a.clear();a.add(o)}
+        else{
+          if(it.excl)for(const ex of it.excl)a.delete(ex);
+          a.add(o);
+        }
+      }
+      st.v[id]=[...a];
+    }
+  }
+  const y=scrollY;render();scrollTo(0,y);
+  const nb=document.querySelector(`[data-i="${id}"]${b.dataset.v?`[data-v="${CSS.escape(b.dataset.v)}"]`:`[data-o="${CSS.escape(b.dataset.o)}"]`}`);
+  if(nb)nb.focus({preventScroll:true});
+});
+
+$('mods').addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.t){st.v[el.dataset.t]=el.value;renderSide()}
+  else if(el.dataset.dt){st.d[el.dataset.dt]=el.value;renderSide()}
+});
+
+$('mods').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.t){const y=scrollY;render();scrollTo(0,y);return}
+  if(el.dataset.aud!==undefined){st.calc.audit[+el.dataset.aud]=el.value===''?null:+el.value;const y=scrollY;render();scrollTo(0,y);return}
+  if(el.dataset.paw!==undefined){const i=+el.dataset.paw;el.checked?st.calc.pawss.add(i):st.calc.pawss.delete(i);const y=scrollY;render();scrollTo(0,y);return}
+  if(el.dataset.pan!==undefined){st.calc.panss[+el.dataset.pan]=el.value===''?null:+el.value+1;const y=scrollY;render();scrollTo(0,y);return}
+});
+
+$('chips').addEventListener('click',e=>{
+  const b=e.target.closest('[data-c]');if(!b)return;
+  const i=+b.dataset.c;st.chips.has(i)?st.chips.delete(i):st.chips.add(i);render();
+});
+
+$('cov').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+$('alerts').addEventListener('click',e=>{
+  if(e.target.closest('[data-open-pe]')){renderPeDialog();$('peDlg').showModal();return}
+  const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);
+});
+$('scratch').addEventListener('input',()=>renderSide());
+
+// Editable note support
+$('note').addEventListener('input',()=>{st.noteDirty=true;$('dirtyBar').classList.add('show')});
+$('resyncNote').onclick=()=>{st.noteDirty=false;$('dirtyBar').classList.remove('show');$('note').value=buildNote()};
+
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+  st.mode=b.dataset.mode;
+  document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===st.mode));
+  render();tick();
+});
+
+document.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{
+  st.fmt=b.dataset.fmt;st.noteDirty=false;
+  document.querySelectorAll('[data-fmt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.fmt===st.fmt));
+  $('dirtyBar').classList.remove('show');
+  $('note').value=buildNote();
+});
+
+$('qtog').onclick=()=>{
+  showQ=!showQ;document.body.classList.toggle('noq',!showQ);
+  $('qtog').setAttribute('aria-pressed',showQ);
+  $('qtog').textContent=showQ?'Sorular açık':'Sorular kapalı';
+};
+
+$('themeBtn').onclick=()=>{
+  const cur=document.documentElement.getAttribute('data-theme');
+  const next=cur==='dark'?'light':cur==='light'?'dark':(matchMedia('(prefers-color-scheme:dark)').matches?'light':'dark');
+  document.documentElement.setAttribute('data-theme',next);
+};
+
+$('peBtn').onclick=()=>{renderPeDialog();$('peDlg').showModal()};
+$('peClose').onclick=()=>$('peDlg').close();
+$('peList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-pe-tag]');if(!b)return;
+  const tag=b.dataset.peTag;
+  const a=new Set(st.v.pl_pe||[]);
+  a.has(tag)?a.delete(tag):a.add(tag);
+  st.v.pl_pe=[...a];
+  renderPeDialog();render();
+});
+
+$('bmarkGo').onclick=()=>{
+  if(!st.bookmark)return;
+  st.collapsed.delete(st.bookmark);render();
+  const el=$('mod-'+st.bookmark);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+};
+$('bmarkClr').onclick=()=>{st.bookmark=null;render()};
+
+let arm=0;
+$('reset').onclick=()=>{
+  if(!arm){arm=1;$('reset').textContent='Emin misin? Tekrar bas';setTimeout(()=>{arm=0;$('reset').textContent='Yeni hasta'},3000);return}
+  arm=0;$('reset').textContent='Yeni hasta';
+  st={mode:st.mode,fmt:st.fmt,listMiss:st.listMiss,noteDirty:false,v:{},d:{},chips:new Set(),manualOpen:new Set(),collapsed:new Set(),bookmark:null,calc:{audit:[null,null,null],pawssGate:null,pawss:new Set(),panss:[null,null,null,null,null,null]}};
+  $('scratch').value='';$('qsearch').value='';stop();sec=0;tick();render();scrollTo(0,0);
+};
+
+const nextMiss=()=>{const ms=missing();if(ms.length)go(ms[0][1].id);else $('ntbox').scrollIntoView({behavior:'smooth'})};
+$('next').onclick=nextMiss;$('d-miss').onclick=nextMiss;
+$('d-note').onclick=()=>$('ntbox').scrollIntoView({behavior:'smooth'});
+
+$('copy').onclick=()=>{
+  const ms=missing();
+  if(ms.length&&st.fmt!=='rdm'){
+    $('guardMsg').innerHTML=`<b>Dikkat:</b> ${ms.length} zorunlu alan boş (${esc(ms.slice(0,5).map(x=>x[1].l).join(', '))}${ms.length>5?'…':''}).`;
+    $('guard').classList.add('show');
+    return;
+  }
+  doCopy();
+};
+$('guardGo').onclick=nextMiss;
+$('listMiss').onchange=e=>{st.listMiss=e.target.checked;if(!st.noteDirty)$('note').value=buildNote()};
+$('guardForce').onclick=doCopy;
+
+// 15-min Phase-Aware Timer
+let sec=0,tm=null;
+function tick(){
+  const mm=String(Math.floor(sec/60)).padStart(2,'0'),ss=String(sec%60).padStart(2,'0');
+  $('clk').textContent=mm+':'+ss;
+  const min=sec/60;
+  $('pbar').style.width=Math.min(100,min/15*100)+'%';
+  if(!tm&&!sec){$('ph').textContent='Saat durdu. Görüşme başlayınca başlat.';return}
+  const phs=MODE_META[st.mode].ph;
+  const p=phs.find(x=>min<x[0]);
+  $('ph').textContent=p?'Şu an: '+p[1]:'15 dakika doldu. Planı ve kontrol tarihini kapat.';
+}
+function stop(){clearInterval(tm);tm=null;$('go').textContent='Başlat'}
+$('go').onclick=()=>{if(tm){stop();tick();return}tm=setInterval(()=>{sec++;tick()},1000);$('go').textContent='Duraklat';tick()};
+
+render();tick();
+}
+</script>
+</body>
+</html>

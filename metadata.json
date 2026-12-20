@@ -1,0 +1,6 @@
+{
+  "name": "Poliklinik Görüşme Haritası",
+  "description": "Erişkin psikiyatri polikliniği için mnemoniksiz, yüksek hızlı, bağdaşık geçişli klinik sorgulama haritası ve HBYS not üreticisi.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

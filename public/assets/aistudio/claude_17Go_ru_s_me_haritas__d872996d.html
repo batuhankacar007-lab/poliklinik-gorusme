@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Görüşme haritası</title>
+<meta name="claude:search" content="Psikiyatri polikliniği için kişisel sorgulama haritası. Hekim belirti ve bulguları tek dokunuşla var ya da yok diye işaretler, yanına süre, sıklık ve şiddet yazar; işaretlere göre bipolarite, akatizi, içgörü ve organik tarama blokları açılır, yanda kopyalanabilir not oluşur. Beyaz zemin, mürekkep mavisi. Anamnez kontrol listesi, semptom taraması, muayene notu.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111319);--ink:light-dark(#14161d,#eceef5);--mut:light-dark(#5a6072,#a3a9bb);--line:light-dark(#cfd3df,#383d4b);--blue:light-dark(#2340c4,#93a7ff);--on:light-dark(#fff,#0d1024);--tint:light-dark(#eef0fd,#1b2036);--red:light-dark(#b3142b,#ff8c98);--redt:light-dark(#fdeef0,#301a20);--band:#2340c4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+input,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:42px;width:100%}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.b{border:1px solid var(--line);background:var(--bg);border-radius:6px;min-height:42px;padding:6px 14px}
+.b.p{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+</head><body>
+<style>
+header{background:var(--band);color:#fff;padding:18px max(16px,2.5vw) 16px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+header h1{font-size:34px;line-height:1.05}header p{margin-top:6px;max-width:64ch}
+header .t{display:flex;flex-wrap:wrap;gap:8px}header .b{background:transparent;color:#fff;border-color:#ffffff90}header .b[aria-pressed=true]{background:#fff;color:#2340c4}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;padding:0 max(8px,2vw)}
+nav a{flex:none;padding:13px 11px;color:var(--ink);text-decoration:none;border-bottom:3px solid transparent}nav a.on{border-color:var(--blue);font-weight:700}nav a.r{color:var(--red)}
+</style>
+<header><div><h1>Görüşme haritası</h1><p>Ada dokun: var. Yanındaki eksiye dokun: yok. Boş kalan: sorulmadı. Sıra sende.</p></div>
+<div class="t"><button class="b" id="undo">Geri al</button><button class="b" id="edit" aria-pressed="false">Listeyi düzenle</button><button class="b" id="demo">Örnek</button><button class="b" id="new">Yeni hasta</button></div></header>
+<nav id="nav" aria-label="Alanlar"></nav>
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);align-items:start}
+main{padding:0 max(16px,2.5vw) 60px}
+section{padding:26px 0 22px;border-bottom:1px solid var(--line)}
+section h2{font-size:25px;line-height:1.1}section>.q{color:var(--mut);margin:5px 0 4px;max-width:70ch}
+.g{margin-top:15px}.gh{display:flex;gap:12px;align-items:center;min-height:30px;margin-bottom:6px}.gh h3{font-size:16px}
+.lk{border:0;background:none;color:var(--blue);padding:4px 2px;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:30px}
+.cs{display:flex;flex-wrap:wrap;gap:7px}
+.c{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;max-width:100%}
+.c button{border:0;background:none;min-height:40px;padding:5px 11px;text-align:start}.c button:focus-visible{outline-offset:-3px}
+.c .m{border-inline-start:1px solid var(--line);width:38px;padding:0;text-align:center;font-size:20px;color:var(--mut)}
+.c.v{background:var(--blue);border-color:var(--blue);color:var(--on)}.c.v .l{font-weight:700}.c.v .m{color:var(--on);border-color:var(--on)}.c.v small{font-size:13px;font-weight:400;display:block}
+.c.y{border-style:dashed}.c.y .l{color:var(--mut);text-decoration:line-through}.c.y .m{background:var(--mut);color:var(--bg)}
+.c.h{opacity:.45}.c.s .l::after{content:"  ortak";font-size:13px;opacity:.75;font-weight:400}
+.risk{background:var(--redt);margin:0 calc(-1*max(16px,2.5vw));padding-inline:max(16px,2.5vw)}.risk h2{color:var(--red)}.risk .c{background:var(--bg)}.risk .c.v{background:var(--red);border-color:var(--red)}.risk .g:nth-child(5) .c.v{background:var(--blue);border-color:var(--blue)}
+.d{margin-top:9px;padding:11px;border:2px solid var(--blue);border-radius:8px;display:grid;gap:8px;background:var(--bg)}.d .r{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.o{border:1px solid var(--line);background:var(--bg);border-radius:6px;min-height:40px;padding:4px 11px}.o[aria-pressed=true]{background:var(--blue);color:var(--on);border-color:var(--blue);font-weight:700}
+.sc{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-bottom:8px;width:100%}.sc>span{flex:1 1 210px}
+.mod{margin-top:15px;background:var(--tint);border-radius:8px;padding:13px}.mod .c{background:var(--bg)}.mod .c.v{background:var(--blue)}.mod h3{font-size:18px}.mod p{font-size:15px;margin:4px 0 9px;max-width:75ch}
+.cl{margin-top:13px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:15px;color:var(--mut)}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}.f label{font-size:15px;display:grid;gap:4px}
+aside{position:sticky;top:50px;height:calc(100vh - 50px);overflow:auto;padding:22px 20px 30px;border-inline-start:1px solid var(--line);background:var(--bg)}
+aside h2{font-size:19px;margin-bottom:8px}#ask{display:grid;gap:7px;margin-bottom:22px}#ask button{border:0;border-radius:6px;background:var(--tint);padding:9px 11px;text-align:start;font-size:15px}#ask button.r{background:var(--redt);color:var(--red);font-weight:700}#ask p{color:var(--mut);font-size:15px}
+#note{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;border-top:2px solid var(--ink);padding:10px 0;margin:0;font-family:inherit}
+.nt{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.nt label{font-size:15px;display:flex;gap:7px;align-items:center;min-height:42px}.nt input{width:20px;min-height:20px}
+details{margin-top:26px;font-size:15px}summary{cursor:pointer;padding:8px 0;font-weight:700}details li{margin:7px 0}details a{color:var(--blue)}
+@media(max-width:960px){.wrap{display:block}aside{position:static;height:auto;border:0;border-top:3px solid var(--blue)}}
+</style>
+<div class="wrap"><main><div id="areas"></div>
+<details><summary>Dayanaklar ve sınırlar</summary><ul>
+<li>Bu bir hatırlatma ve not aracıdır. Puan, tanı ya da risk düzeyi üretmez.</li>
+<li>Bipolarite bloğu olasılıksaldır, patognomonik bulgu yoktur: <a href="https://doi.org/10.1111/j.1399-5618.2007.00559.x">Mitchell ve ark., 2008</a>. 25 yaş, 5 dönem ve postpartum ifadeleri senin verdiğin içerikten alındı.</li>
+<li>Akatizide görünür hareket silik olabilir ya da bulunmayabilir: <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8651045/">Kalniunas ve ark., 2021</a>.</li>
+<li>Dalgalanmanın ayırıcı tanısı metabolik ve ilaca bağlı nedenleri de kapsar: <a href="https://pn.bmj.com/content/practneurol/23/3/192.full.pdf">Practical Neurology</a>.</li>
+<li>Risk bölümünde puan olmaması bilinçlidir: <a href="https://nice.org.uk/guidance/ng225/chapter/Recommendations">NICE NG225, 1.6</a>.</li>
+<li>Alan kapsamı <a href="https://www.psychiatry.org/getContentAsset/e0b4b299-95b3-407b-b8c2-caa871ca218d/dfc3d011-8f63-43f6-9ed8-4b444333a1d0/APA-DSM5TR-Level1MeasureAdult.pdf?language=en">DSM-5-TR Düzey 1</a> alanlarıyla karşılaştırıldı.</li></ul></details></main>
+<aside id="side"><h2>Açık kalanlar</h2><div id="ask" aria-live="polite"></div><h2>Not</h2><pre id="note"></pre>
+<div class="nt"><button class="b p" id="copy">Notu kopyala</button><label><input type="checkbox" id="neg" checked>Yok denenleri yaz</label><label><input type="checkbox" id="un" checked>Sorulmayan alanları yaz</label></div></aside></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// [başlık, maddeler, 1 = "kalanı yok" düğmesi]. Madde: 'kimlik|ad' ; [kimlik|ad, seçenekler]
+const A=[
+{id:'basvuru',t:'Başvuru ve seyir',q:'“Sizi bugün buraya getiren ne, en son ne zaman iyiydiniz?”',f:[['yak','Kendi sözüyle yakınma'],['sure','Ne zamandır'],['bek','Beklentisi'],['yas','Yaş']],g:[
+ ['Başlangıç ve gidiş',[['bas|Başlangıç',['ani (saatler, günler)','haftalar içinde','sinsi','çok eski']],['seyir|Seyir',['sürekli','dönemsel','dalgalı','giderek artan']],'yeni40|40 yaş üstünde ilk kez','tet|Belirgin tetikleyici','once|Daha önce benzer dönem','yatis|Psikiyatrik yatış','tedavi|Önceki tedavi'],0]]},
+{id:'duygu',t:'Duygudurum ve aktivasyon',q:'“Moraliniz, isteğiniz nasıldı? Bunun tersi, her zamankinden hızlı olduğunuz dönemler oldu mu?”',g:[
+ ['Çöken uç',['cok|Çökkünlük','anh|Anhedoni, ilgi kaybı','ağlama|Ağlama','umut|Umutsuzluk','deger|Değersizlik','suc|Suçluluk','ice|İçe kapanma','his|Hissizlik','sabah|Sabah ağırlığı','tepkisiz|İyi olayla açılmama','rum|Ruminasyon'],1],
+ ['Yükselen uç',['yuk|Yükselme, taşkınlık','irr|İrritabilite','enart|Enerji ve aktivite artışı','dinc|Az uykuyla dinçlik','kon|Konuşma artışı','hiz|Düşünce hızlanması','gran|Özgüven abartısı','celin|Çelinebilirlik','durt|Dürtüsellik (para, cinsellik, trafik)','labil|Gün içinde ani duygu değişimi'],1],
+ ['Gözlem',['ret|Psikomotor yavaşlama','ajit|Ajitasyon','basinc|Basınçlı konuşma','kisit|Kısıtlı duygulanım','uygunsuz|Uygunsuz duygulanım'],1]],
+ m:[{id:'bip',t:'Bipolarite',w:['cok','anh','his','yuk','irr','enart','dinc','kon','hiz','gran','durt','labil'],p:'Kesitsel belirti yetmez, yaşam boyu sor. Tek bulgu ayırt etmez; birikim olasılığı artırır.',u:['dinc','enart','hiper','istart','kursun','ret','labil','afbip'],i:['hipo|Yaşam boyu az uykuyla enerji artışı dönemi','gun4|En az 4 gün sürmüş','fark|Çevre değişikliği fark etmiş','manibozan|Yatış, psikoz ya da belirgin yıkım','b25|İlk dönem 25 yaş altı','kisa|Sık, kısa dönemler (5’ten çok)','pp|Postpartum başlangıç','psikdep|Psikotik depresyon','adkay|Antidepresanla ajitasyon, uykusuzluk ya da kayma','karma|Çökkünken eşzamanlı hızlanma']},
+ {id:'dep',t:'Depresyonu yerleştir',w:['cok','anh'],p:'Hangi zeminde, hangi zamanda?',u:['once','tet','kayip'],i:['mevsim|Mevsimsellik','premen|Adet öncesi kötüleşme','gebdon|Gebelik ya da doğum sonrası','depmad|Alkol, madde ya da ilaçla başlangıç','nihil|Sanrısal suçluluk, hastalık ya da yoksulluk']}]},
+{id:'ank',t:'Anksiyete, korku, kaçınma',q:'“Aklınız sürekli kötü ihtimallere gidiyor mu? Bedeniniz ne yapıyor? Bu yüzden neyi yapmaz oldunuz?”',g:[
+ ['Psişik',['endise|Sürekli endişe','denet|Endişeyi durduramama','felaket|Felaketleştirme','gergin|İç gerginlik, diken üstünde olma','huz|Huzursuzluk, yerinde duramama','irkil|İrkilme','kontrol|Kontrol kaybı, çıldırma korkusu','olumk|Ölüm korkusu','hastalik|Hastalık kaygısı'],1],
+ ['Bedensel ve otonomik',['carp|Çarpıntı','nefes|Nefes darlığı, hava açlığı','gogus|Göğüste sıkışma','ter|Terleme','titre|Titreme','karinc|Uyuşma, karıncalanma','basdon|Baş dönmesi','bulanti|Bulantı, karın yakınması','yumru|Boğazda yumru','basma|Sıcak ya da soğuk basması','kas|Kas gerginliği'],1],
+ ['Ani ataklar',['atak|Beklenmedik atak','durumsal|Yalnız belirli durumda atak','doruk|Dakikalar içinde doruk','beklenti|Yeniden olacak korkusu','gece|Uykudan uyandıran atak','acil|Acile başvuru'],1],
+ ['Kaçınma',['kalab|Kalabalık, toplu taşıma','yalniz|Yalnız kalma','alan|Açık ya da kapalı alan','sosyal|Sosyal ortam, izlenme','perf|Topluluk önünde konuşma','ozgul|Özgül nesne ya da durum','guvdav|Güvenlik davranışı (su, ilaç, refakat)','guvara|Güvence arama'],1]],
+ m:[{id:'aka',t:'Akatizi mi?',w:['huz','ajit','gergin'],p:'Doz artırmadan önce dışla. Öznel kıpırtı varsa görünür hareket olmaması akatiziyi dışlamaz.',u:['doz'],i:['akilac|Antipsikotik, antidepresan ya da antiemetik kullanıyor','akzaman|Başlama, artırma ya da geçişle başladı','akic|İçsel kıpırtı, hareket etme zorunluluğu','akbacak|Bacaklarda belirgin','akgoz|Gözlem: bacak sallama, yerinde sayma','akkotu|Doz arttıkça kötüleşme','hbs|Yalnız akşam ve yatınca (huzursuz bacak lehine)']}]},
+{id:'uyku',t:'Uyku, iştah, beden',q:'“Kaçta yatıyor, kaçta dalıyor, kaçta kalkıyorsunuz? İştahınız, gücünüz, cinsel isteğiniz değişti mi?”',g:[
+ ['Uyku',['dalma|Dalma güçlüğü','bol|Sık bölünme','erken|Erken uyanma','dinlen|Dinlendirmeyen uyku','hiper|Hipersomni','uyuk|Gündüz uyuklama','kayma|Gece gündüz kayması','kabus|Kâbus'],1],
+ ['İştah ve kilo',['istaz|İştah azalması','istart|İştah artışı','kilov|Kilo kaybı','kiloa|Kilo alımı','tik|Tıkınma','telafi|Kısıtlama, kusma, telafi'],1],
+ ['Enerji ve cinsellik',['yorgun|Enerji azlığı, yorgunluk','kursun|Kol ve bacakta kurşun ağırlığı','libaz|Libido azalması','libart|Libido artışı','cinsel|Cinsel işlev güçlüğü','adet|Adet değişikliği'],1],
+ ['Somatik',['agri|Açıklanamayan ağrı','basagri|Baş ağrısı','gis|Sindirim yakınması','norosom|Güçsüzlük, his kaybı, bayılma','gezme|Yineleyen hekim ve tetkik'],1]],
+ m:[{id:'uyk',t:'Uyku yakınmasını aç',w:['dalma','bol','erken','dinlen','hiper','uyuk','kayma'],p:'Önce ayır: uyuyamıyor ve yorgun mu, az uyuyor ve dinç mi?',u:['dinc','yorgun','kabus'],i:['u3|Haftada en az 3 gece','u3ay|En az 3 ay','yatak|Uyanıkken yatakta uzun kalma','gunduz|Gündüz uykusu','kafe|Geç kafein, nikotin ya da ekran','alkuy|Uyumak için alkol ya da ilaç','apne|Horlama, tanıklı apne','bacak|Yatınca bacak huzursuzluğu','rbd|Rüyayı hareketle yaşama','vardiya|Vardiya','uilac|İlaçla başladı ya da arttı']}]},
+{id:'dusunce',t:'Düşünce, algı, zorlantı, kopma',q:'“Başkalarının fark etmediği ya da size tuhaf gelen şeyler oluyor mu? Aklınızdan atamadığınız düşünceler?”',g:[
+ ['Düşünce içeriği',['ref|Referans','per|Perseküsyon','etki|Kontrol edilme, etkilenme','okun|Düşünce okunması, sokulması, yayılması','grand|Büyüklük sanrısı','kisk|Kıskançlık sanrısı','somsan|Bedensel ya da nihilistik sanrı','tuhaf|Tuhaf, olağandışı içerik'],1],
+ ['Algı',['isit|İşitsel varsanı','yorum|Yorum yapan, konuşan sesler','emir|Emir veren ses','gorsel|Görsel varsanı','dokun|Dokunma, koku, tat varsanısı'],1],
+ ['Zorlantı',['obs|İstemsiz yineleyici düşünce','bulas|Bulaş','kusku|Kuşku','simet|Simetri, tamlık','yasak|Zarar, cinsel ya da dini içerik','yika|Yıkama, temizleme','kontrolet|Kontrol etme','say|Sayma, tekrarlama','zihin|Zihinsel ritüel'],1],
+ ['Travma ve kopma',['trav|Travmatik yaşantı','yeniden|Yeniden yaşantılama','deper|Kendine yabancılaşma','dere|Çevreye yabancılaşma','amn|Bellek boşluğu, zaman kaybı'],1],
+ ['Gözlem',['dagin|Çağrışım dağınıklığı','blok|Düşünce bloğu','kunt|Künt duygulanım','ses|Sese yanıt verir gibi','garip|Tuhaf davranış'],1]],
+ m:[{id:'icg',t:'İçgörü',w:['ref','per','etki','okun','grand','kisk','somsan','tuhaf','isit','yorum','emir','gorsel','dokun','obs','nihil'],p:'Var ya da yok değil, üç ayrı basamak.',i:[['ic1|Yaşantıyı olağandışı görüyor',['evet','kısmen','hayır']],['ic2|Hastalıkla ilişkilendiriyor',['evet','kısmen','hayır']],['ic3|Tedavi ya da desteği kabul ediyor',['evet','kısmen','hayır']]]},
+ {id:'psg',t:'Psikotik belirtiyi yerleştir',w:['ref','per','etki','okun','grand','kisk','somsan','isit','yorum','emir','gorsel','dokun','dagin'],p:'Duygudurumla, maddeyle ve tıbbi zeminle zaman ilişkisini kur.',u:['gorsel'],i:['psdd|Yalnız duygudurum dönemi içinde','psmad|Madde ya da ilaçla zaman ilişkisi','psis|Son bir yılda işlevde düşüş','uyma|Sese uyma ya da uymaya yaklaşma','onlem|Kendini koruma hazırlığı, silahlanma','kisi|Sanrıda belirli bir kişi']},
+ {id:'okb',t:'Obsesyon ve kompulsiyon',w:['obs','bulas','kusku','simet','yasak','yika','kontrolet','say','zihin'],p:'Süre ve kaçınma, içerikten daha çok şey söyler.',i:[['oksure|Günlük toplam süre',['<1 saat','1–3 saat','3–8 saat','>8 saat']],'okben|Düşünceyi kendine yabancı buluyor','okdir|Direnme çabası','okkac|Kaçınma','okaile|Aileyi ritüele katma','tikvar|Tik']},
+ {id:'tra',t:'Travma sonrası',w:['trav','yeniden','deper','dere','amn'],p:'Olayın ayrıntısına girmen gerekmez. Dört kümeyi ve şu anki güvenliği ayır.',u:['yeniden','kabus','irkil'],i:['trtet|Hatırlatıcıyla bedensel tepki','trkac|Anı ya da yerden kaçınma','truyar|Aşırı uyarılma, tetikte olma','trinan|Süren suçluluk, güvensizlik','trdis|Tetiklenince kopma','tr1|Bir aydan uzun','trsur|Tehdit sürüyor']}]},
+{id:'bilis',t:'Bilişsel işlevler',q:'“Okurken, izlerken takip edebiliyor musunuz? Yakınlarınız unutkanlık fark etti mi?”',g:[
+ ['Temel',['uyanik|Uyanıklık azalması','dikkat|Dikkati toplayamama','surd|Dikkati sürdürememe','motiv|Motivasyon, başlama güçlüğü','yavas|Zihinsel yavaşlama'],1],
+ ['İkincil',['bellek|Yakın bellek kaybı','esya|Eşya kaybetme, dalgınlık','plan|Planlama güçlüğü','karar|Karar verme güçlüğü','akis|Konuşma akışında bozulma','sozcuk|Sözcük bulma güçlüğü','yon|Yol, yer bulma güçlüğü'],1],
+ ['Gözlem',['yonelim|Yönelim bozuk','dikt|Dikkat testi bozuk','hatirla|Gecikmeli hatırlama bozuk'],1]],
+ m:[{id:'org',t:'Organik kırmızı bayraklar',w:['yeni40','uyanik','bellek','akis','sozcuk','yon','yonelim','dikt','hatirla','gorsel','dokun','rbd','bas=ani (saatler, günler)'],p:'Dalgalanma varsa önce deliryum. Lewy cisimcikli demans ve katatoninin yanında metabolik, toksik, yoksunluk ve nöbet nedenlerini de düşün.',u:['gorsel','rbd','uyanik','yonelim','dikt'],i:['dalga|Saatler, günler içinde dalgalanma','afazi|Afazi','apraksi|Apraksi','kafa|Kafa travması','nobet|Nöbet ya da boş bakma','ates|Ateş, enfeksiyon','fokal|Fokal bulgu, yeni tip baş ağrısı','yurume|Yürüme bozukluğu, düşme','park|Parkinsonizm','hizli|Hızlı ilerleme','katat|Katatonik bulgu','antik|Antikolinerjik yük','ster|Steroid','gaba|GABAerjik yük ya da kesilmesi','tetkik|Temel tetkik istendi']},
+ {id:'deh',t:'DEHB mi, dönemsel mi?',w:['dikkat','surd','esya','plan'],p:'Belirleyici soru şiddet değil, ne zamandan beri sürdüğü.',i:['d12|12 yaşından önce de vardı','dsur|Dönemler dışında da sürüyor','dort|Birden çok ortamda','ddurt|Süreğen dürtüsellik, kıpırdanma','dtanik|Aile ya da okul doğruluyor']}]},
+{id:'islev',t:'İşlevsellik ve bağlam',q:'“Bu yüzden artık yapamadığınız ya da yarım bıraktığınız ne var? Evde kim var, kime yaslanıyorsunuz?”',g:[
+ ['Bozulma',['ozb|Özbakım','evis|Ev içi sorumluluk','devam|İşe ya da okula devam','perfor|İş ya da okul performansı','iliski|Yakın ilişkiler','sosk|Sosyal katılım','cocuk|Çocuk ya da yakın bakımı','para|Para yönetimi'],1],
+ ['Güncel yük',['kayip|Kayıp, yas','catis|Aile ya da eş çatışması','ekon|Ekonomik güçlük','isyuk|İş yükü, iş kaybı','hukuk|Hukuki süreç','hast|Kendinde ya da yakınında hastalık','siddet|Ev içi şiddet','izole|Yalnızlık, desteksizlik'],1],
+ ['Süreğen örüntü',['kimlik|Kimlik, amaç belirsizliği','bosluk|Boşluk duygusu','terk|Terk edilme duyarlılığı','kirik|Yineleyen ilişki kırılmaları','genc|Gençlikten beri böyle'],1]]},
+{id:'risk',t:'Risk ve koruyucu bağlar',r:1,q:'“Bu kadar zorlanınca yaşamak istemediğiniz oldu mu? Kendinize bir şey yapmayı düşündünüz mü?”',g:[
+ ['Kendine yönelik',['pasif|Pasif ölüm düşüncesi','aktif|Aktif intihar düşüncesi','splan|Plan','niyet|Niyet','arac|Araç erişimi','hazir|Hazırlık davranışı','gir|Geçmiş girişim','kzv|Kendine zarar verme','afint|Ailede intihar'],0],
+ ['Başkasına yönelik',['ofke|Dürtüsel öfke','zarar|Zarar verme düşüncesi','hedef|Belirli hedef','gecsid|Geçmiş şiddet','silah|Silah erişimi'],0],
+ ['Koruyucu',['bag|Yakın bağ','sorum|Çocuk, sorumluluk','inanc|İnanç, değer','gelecek|Gelecek planı','yardim|Yardım isteme','ulas|Ulaşılabilir yakın'],0]],
+ m:[{id:'guv',t:'Bugün ne değişti, bugün ne yapıldı?',w:['aktif','splan','niyet','hazir','kzv','zarar','hedef','emir'],p:'Puan yerine formülasyon: en yoğun an, tetikleyen, tutan.',u:['emir','huz','ajit','umut'],i:['s48|Son günlerde yoğunlaşma','syalniz|Yalnız yaşıyor','smad|Alkol ya da madde etkisinde artıyor','scikis|Yakın zamanda taburculuk, kayıp ya da utanç','suzak|Araç uzaklaştırma konuşuldu','splani|Güvenlik planı yapıldı','syakin|Yakını bilgilendirildi','syat|Yatış değerlendirildi']}]},
+{id:'zemin',t:'Tıbbi, ilaç, madde, aile',q:'“Başka hastalığınız, kullandığınız ilaç? Alkol, sigara, başka bir şey? Ailede benzer durum?”',g:[
+ ['Tıbbi',['tir|Tiroid','epi|Epilepsi','kv|Kalp hastalığı, uzun QT','dm|Diyabet','bobkc|Böbrek ya da karaciğer','noro|Nörolojik hastalık','geb|Gebelik olasılığı','emz|Emzirme','aler|İlaç alerjisi'],1],
+ ['İlaç',['psik|Güncel psikotrop','uyum|Düzensiz kullanım, kesme','doz|Yakın zamanda doz ya da ilaç değişikliği','yan|Yan etki','diger|Psikiyatri dışı düzenli ilaç','bitki|Bitkisel, reçetesiz ürün'],1],
+ ['Madde',['nik|Nikotin','alk|Alkol','esr|Esrar','uyar|Uyarıcı','opi|Opioid','bzd|Benzodiazepin, pregabalin','kaf|Yüksek kafein'],1],
+ ['Aile',['afbip|Bipolar bozukluk','afdep|Depresyon','afpsi|Psikoz','afbag|Bağımlılık','afdem|Demans'],1]],
+ m:[{id:'mad',t:'Kullanım örüntüsü',w:['alk','esr','uyar','opi','bzd'],p:'Önce zaman çizgisi: belirti mi önce geldi, kullanım mı? Son kullanımın saatini yaz.',i:['mson|Son kullanım ve miktar','martan|Miktar ya da süre artıyor','mdur|Denese de bırakamıyor','myok|Yoksunluk belirtisi','mnob|Yoksunluk nöbeti ya da deliryumu öyküsü','monce|Belirtiler kullanımdan önce de vardı','mkar|Birden çok sedatif birlikte']}]}];
+const SHARED=['irr','huz','dalma','bol','dinlen','yorgun','dikkat','surd'],SPEC=['cok','anh','suc','deger','ret','pasif','aktif','endise','denet','irkil','kas','carp','atak'];
+const FR=['ara sıra','haftada birkaç','çoğu gün','her gün'],SV=['hafif','orta','ağır'];
+const I={},norm=x=>{const a=Array.isArray(x),[id,l]=(a?x[0]:x).split('|');return I[id]={id,l,o:a?x[1]:null}};
+for(const a of A){a.g=a.g.map(([t,i,k],n)=>({t,k,key:a.id+n,i:i.map(norm)}));a.m=a.m||[];for(const m of a.m)m.i=m.i.map(norm)}
+const fresh=()=>({v:{},d:{},f:{},open:{},x:{}});
+let S=fresh(),act=null,H=[],ed=false,P={h:[],x:{}};
+try{P=Object.assign(P,JSON.parse(localStorage.getItem('gh-liste')||'{}'))}catch(e){}
+const keep=()=>{try{localStorage.setItem('gh-liste',JSON.stringify(P))}catch(e){}};
+const push=()=>{H.push(JSON.stringify(S));if(H.length>60)H.shift()};
+const on=id=>id.includes('=')?S.v[id.split('=')[0]]===id.split('=')[1]:S.v[id]===1;
+const isOpen=m=>S.open[m.id]??m.w.some(on);
+const own=g=>[...(P.x[g.key]||[]),...(S.x[g.key]||[])].map(([id,l])=>I[id]={id,l,o:null});
+const items=g=>[...g.i,...own(g)];
+const det=id=>{const d=S.d[id]||{};return [d.t,d.f,d.s].filter(Boolean).join(', ')};
+const chip=i=>{const s=S.v[i.id],hid=P.h.includes(i.id);if(hid&&!ed)return'';
+ if(i.o)return`<div class="sc"><span>${esc(i.l)}</span>${i.o.map(o=>`<button class="o" data-k="opt:${i.id}:${esc(o)}" aria-pressed="${s===o}">${esc(o)}</button>`).join('')}</div>`;
+ const x=s===1&&det(i.id);return`<div class="c ${s===1?'v':s===-1?'y':''} ${hid?'h':''} ${SHARED.includes(i.id)?'s':''}"><button class="l" data-k="var:${i.id}" aria-pressed="${s===1}">${esc(i.l)}${x?`<small>${esc(x)}</small>`:''}</button>${ed?'':`<button class="m" data-k="yok:${i.id}" aria-pressed="${s===-1}" aria-label="${esc(i.l)}: yok">−</button>`}</div>`};
+const opts=(id,k,L)=>L.map(o=>`<button class="o" data-k="${k}:${id}:${o}" aria-pressed="${(S.d[id]||{})[k]===o}">${o}</button>`).join('');
+const editor=L=>{const i=L.find(i=>i.id===act);return!i||S.v[act]!==1?'':`<div class="d"><div class="r"><strong>${esc(i.l)}</strong><button class="lk" data-k="clr:${act}">İşareti kaldır</button><button class="lk" data-k="close:">Kapat</button></div><input id="dt" data-d="${act}" aria-label="Süre ve not" placeholder="Süre, örnek, not" value="${esc((S.d[act]||{}).t||'')}"><div class="r">${opts(act,'f',FR)}</div><div class="r">${opts(act,'s',SV)}</div></div>`};
+const modH=m=>{const c=(m.u||[]).filter(on).map(x=>I[x].l.toLocaleLowerCase('tr'));
+ return`<div class="mod" id="m-${m.id}"><div class="gh"><h3>${m.t}</h3><button class="lk" data-k="mod:${m.id}:0">Kapat</button></div><p>${m.p}${c.length?` <strong>Zaten işaretli: ${esc(c.join(', '))}.</strong>`:''}</p><div class="cs">${m.i.map(chip).join('')}</div>${editor(m.i)}</div>`};
+function areas(){
+ $('areas').innerHTML=A.map(a=>{const cl=a.m.filter(m=>!isOpen(m));return`<section id="${a.id}" class="${a.r?'risk':''}"><h2>${a.t}</h2><p class="q">${a.q}</p>${a.f?`<div class="f">${a.f.map(([k,l])=>`<label>${l}<input id="f-${k}" data-f="${k}" value="${esc(S.f[k]||'')}"></label>`).join('')}</div>`:''}${a.g.map(g=>{const L=items(g);return`<div class="g"><div class="gh"><h3>${g.t}</h3>${g.k&&!ed?`<button class="lk" data-k="rest:${g.key}">Kalanı sordum, yok</button>`:''}<button class="lk" data-k="add:${g.key}">Ekle</button></div><div class="cs">${L.map(chip).join('')}</div>${act==='+'+g.key?`<div class="d"><label>${ed?'Listeye kalıcı madde':'Bu hasta için madde'}<input id="nw" data-g="${g.key}" placeholder="Yaz, Enter’a bas"></label></div>`:''}${editor(L)}</div>`}).join('')}${a.m.filter(isOpen).map(modH).join('')}${cl.length?`<div class="cl">Aç: ${cl.map(m=>`<button class="lk" data-k="mod:${m.id}:1">${m.t}</button>`).join('')}</div>`:''}</section>`}).join('')}
+const all=a=>[...a.g.flatMap(items),...a.m.flatMap(m=>m.i)];
+const touched=a=>all(a).some(i=>S.v[i.id])||(a.f||[]).some(([k])=>S.f[k]);
+const low=s=>/^.[A-ZÇĞİÖŞÜ]/.test(s)?s:(s=s.includes('(')?s:s.replace(/, /g,'/'),s[0].toLocaleLowerCase('tr')+s.slice(1));
+const cap=s=>s[0].toLocaleUpperCase('tr')+s.slice(1);
+function line(L,t){
+ const p=L.filter(i=>S.v[i.id]===1).map(i=>low(i.l)+(det(i.id)?` (${det(i.id)})`:'')),o=L.filter(i=>i.o&&S.v[i.id]).map(i=>`${low(i.l)}: ${S.v[i.id]}`),n=$('neg').checked||t[0]==='!'?L.filter(i=>S.v[i.id]===-1).map(i=>low(i.l)):[];
+ t=t.replace('!','');const q=[...p,...o];return q.length?`${t}: ${cap(q.join(', '))}.${n.length?` Yok: ${n.join(', ')}.`:''}`:n.length?`${t}, yok: ${n.join(', ')}.`:''}
+function note(){const R=[];
+ for(const a of A){if(a.f){const F=a.f.filter(([k])=>S.f[k]?.trim()).map(([k,l])=>`${l}: ${S.f[k].trim()}`);if(F.length)R.push(F.join('. ')+'.')}
+  if(a.r&&A.some(touched)&&!S.v.pasif&&!S.v.aktif)R.push('İntihar düşüncesi: SORGULANMADI.');
+  for(const g of a.g)R.push(line(items(g),(a.r?'!':'')+(g.t==='Gözlem'?a.t.split(/,| ve /)[0]+' gözlemi':a.id==='bilis'?'Biliş, '+low(g.t):a.id==='islev'&&g.t==='Bozulma'?'İşlevsellikte bozulma':g.t)));
+  for(const m of a.m)R.push(line(m.i,(a.r?'!':'')+m.t.replace(/\?$/,'').replace('Akatizi mi','Akatizi').replace('DEHB mi, dönemsel mi','Dikkat öyküsü').replace('Bugün ne değişti, bugün ne yapıldı','Risk bağlamı ve yapılanlar').replace('Uyku yakınmasını aç','Uyku ayrıntısı').replace('Depresyonu yerleştir','Depresyon bağlamı').replace('Psikotik belirtiyi yerleştir','Psikoz bağlamı')))}
+ const u=A.filter(a=>!a.r&&!touched(a));if($('un').checked&&u.length&&u.length<A.length-1)R.push('Sorulmayan alanlar: '+u.map(a=>low(a.t)).join('; ')+'.');
+ return R.filter(Boolean).join('\n')}
+function ask(){const Q=[],un=L=>L.every(x=>!S.v[x]),any=A.some(touched);
+ if(any&&un(['pasif','aktif']))Q.push(['İntihar düşüncesi sorulmadı','risk',1]);
+ if(on('pasif')&&un(['aktif']))Q.push(['Pasif düşünce var, aktif düşünceyi sor','risk',1]);
+ if(on('aktif')){const n=['splan','niyet','arac','gir'].filter(x=>!S.v[x]).map(x=>low(I[x].l));if(n.length)Q.push(['Aktif düşünce var, açık kalan: '+n.join(', '),'risk',1])}
+ if(on('emir')&&un(['uyma']))Q.push(['Emir veren ses var, uyma eğilimini sor','m-psg',1]);
+ if((on('zarar')||on('ofke'))&&un(['hedef','silah']))Q.push(['Öfke ya da zarar düşüncesi var, hedef ve silah erişimini sor','risk',1]);
+ if(['geb','emz'].some(on)&&on('psik'))Q.push(['Gebelik ya da emzirme ile psikotrop birlikte işaretli','zemin']);
+ if((on('cok')||on('anh'))&&un(['hipo','adkay']))Q.push(['Çökkün uç var, yaşam boyu yükselme ve antidepresan yanıtı açık','m-bip']);
+ if(['huz','ajit'].some(on)&&un(['akilac','akic']))Q.push(['Huzursuzluk var, akatiziyi dışla','m-aka']);
+ const sl=['dalma','bol','erken'].some(on);if(sl&&un(['dinc','yorgun']))Q.push(['Uykusuzluk var, ertesi gün yorgun mu dinç mi?','uyku']);
+ const ps=A[4].m[0].w.some(on);if(ps&&un(['ic1','ic2','ic3']))Q.push(['İçgörü basamakları açık','m-icg']);
+ if(A[4].m[2].w.some(on)&&un(['oksure']))Q.push(['Zorlantı için günlük süre açık','m-okb']);
+ if(isOpen(A[5].m[0])&&un(['dalga']))Q.push(['Organik bayrak var, dalgalanmayı yakınına sor','m-org']);
+ if(A[8].m[0].w.some(on)&&un(['mson']))Q.push(['Madde var, son kullanım açık','m-mad']);
+ if(SHARED.filter(on).length>1&&!SPEC.some(on))Q.push(['Yalnız ortak belirtiler işaretli, depresyon ile anksiyeteyi ayırmaz','duygu']);
+ return Q}
+function side(){$('note').textContent=note()||'İşaretledikçe not burada oluşur.';const Q=ask();
+ $('ask').innerHTML=Q.length?Q.slice(0,6).map(([t,g,r])=>`<button class="${r?'r':''}" data-go="${g}">${esc(t)}</button>`).join(''):`<p>${A.some(touched)?'İşaretlerinden doğan açık soru yok.':'İşaretlerine göre unutulan sorular burada belirir.'}</p>`;
+ $('nav').innerHTML=A.map(a=>`<a href="#${a.id}" class="${touched(a)?'on':''} ${a.r?'r':''}">${a.t.split(/,| ve /)[0]}</a>`).join('');$('undo').disabled=!H.length}
+function draw(){const k=document.activeElement?.dataset?.k;areas();side();if(k)[...document.querySelectorAll('[data-k]')].find(e=>e.dataset.k===k)?.focus({preventScroll:true})}
+const addItem=e=>{const v=e.value.trim();if(!v)return;push();const g=e.dataset.g,id='x'+Date.now().toString(36);if(ed){(P.x[g]=P.x[g]||[]).push([id,v]);keep()}else{(S.x[g]=S.x[g]||[]).push([id,v]);S.v[id]=1}act='+'+g;draw();$('nw')?.focus()};
+$('areas').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const[c,id,...r]=b.dataset.k.split(':'),v=r.join(':');
+ if(ed&&c==='var'){const own=Object.keys(P.x).find(g=>P.x[g].some(x=>x[0]===id));if(own)P.x[own]=P.x[own].filter(x=>x[0]!==id);else P.h=P.h.includes(id)?P.h.filter(x=>x!==id):[...P.h,id];keep();return draw()}
+ if(c==='close'){act=null;return draw()}
+ if(c==='add'){act=act==='+'+id?null:'+'+id;draw();return $('nw')?.focus()}
+ if(c==='var'&&S.v[id]===1){act=act===id?null:id;return draw()}
+ push();
+ if(c==='var'){S.v[id]=1;act=id}
+ if(c==='yok'){if(S.v[id]===-1)delete S.v[id];else{S.v[id]=-1;delete S.d[id]}if(act===id)act=null}
+ if(c==='clr'){delete S.v[id];delete S.d[id];act=null}
+ if(c==='opt'){if(S.v[id]===v)delete S.v[id];else S.v[id]=v}
+ if(c==='f'||c==='s'){const d=S.d[id]=S.d[id]||{};d[c]=d[c]===v?'':v}
+ if(c==='mod')S.open[id]=v==='1';
+ if(c==='rest')for(const g of A.flatMap(a=>a.g))if(g.key===id)for(const i of items(g))if(!i.o&&!S.v[i.id]&&!P.h.includes(i.id))S.v[i.id]=-1;
+ draw()});
+$('areas').addEventListener('input',e=>{const t=e.target;if(t.dataset.f)S.f[t.dataset.f]=t.value;else if(t.dataset.d)(S.d[t.dataset.d]=S.d[t.dataset.d]||{}).t=t.value.trim();else return;side()});
+$('areas').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='nw'){e.preventDefault();addItem(e.target)}else if(e.target.id==='dt'){act=null;draw()}});
+$('ask').addEventListener('click',e=>{const g=e.target.closest('[data-go]')?.dataset.go;if(!g)return;if(g.startsWith('m-')&&!$(g)){S.open[g.slice(2)]=true;draw()}$(g)?.scrollIntoView({block:'start'})});
+$('undo').onclick=()=>{if(H.length){S=JSON.parse(H.pop());act=null;draw()}};
+$('new').onclick=()=>{push();S=fresh();act=null;draw();scrollTo(0,0)};
+$('edit').onclick=()=>{ed=!ed;act=null;$('edit').setAttribute('aria-pressed',ed);$('edit').textContent=ed?'Düzenlemeyi bitir':'Listeyi düzenle';draw()};
+$('demo').onclick=()=>{push();S=fresh();S.f={yak:'“Hiçbir şeye gücüm yok, geceleri uyuyamıyorum” (kurgusal örnek)',sure:'3 ay'};for(const x of['tet','cok','anh','dalma','erken','yorgun','dikkat','perfor','pasif','bag','nik'])S.v[x]=1;for(const x of['suc','dinc','aktif','gir'])S.v[x]=-1;S.d={cok:{t:'3 ay',f:'her gün',s:'orta'},dalma:{t:'1–2 saat',f:'çoğu gün'}};act=null;draw()};
+$('neg').onchange=$('un').onchange=side;
+$('copy').onclick=async()=>{const b=$('copy');try{await navigator.clipboard.writeText(note());b.textContent='Kopyalandı'}catch(e){const r=document.createRange();r.selectNodeContents($('note'));const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(_){}b.textContent=ok?'Kopyalandı':'Seçildi, Ctrl+C'}setTimeout(()=>b.textContent='Notu kopyala',1800)};
+const h=window.claude?.hot;h?.snapshot?.(()=>({S}));const go=d=>{if(d?.S)S=Object.assign(fresh(),d.S);draw()};draw();h?.ready?h.ready(go):go(h?.data);
+}
+</script></body></html>

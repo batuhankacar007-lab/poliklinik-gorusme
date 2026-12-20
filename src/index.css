@@ -1,0 +1,72 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  html {
+    font-family: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15.5px;
+    scroll-padding-top: 118px;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.font-clinical-mono {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@keyframes clinical-flash {
+  0%,
+  45% {
+    box-shadow: 0 0 0 3px rgba(35, 64, 196, 0.38);
+    background-color: rgba(35, 64, 196, 0.09);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(35, 64, 196, 0);
+  }
+}
+
+.animate-clinical-flash {
+  animation: clinical-flash 1.15s ease-out;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    font-size: 12pt !important;
+    line-height: 1.5 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+    white-space: pre-wrap !important;
+    font-family: "Atkinson Hyperlegible", system-ui, sans-serif !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
